@@ -22,6 +22,9 @@ MONTHS = {"正": 1, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, 
 SEASON_FIRST = {"春": 1, "夏": 4, "秋": 7, "冬": 10}
 
 
+VARIANT = str.maketrans("靑黄龙兴乌凤宝册玺纪闰", "青黃龍興烏鳳寶冊璽紀閏")
+
+
 def cn2int(s):
     if s == "元":
         return 1
@@ -77,7 +80,7 @@ def auto(vol):
     seeds = ov.get("seeds", {})
     cur_pian = None
     for s in d["sentences"]:
-        t = s["text"].replace("靑", "青")  # 異體字：卷20 作「靑龍」
+        t = s["text"].translate(VARIANT)  # 異體字、簡體字：卷20 作「靑龍」，部分卷混入簡體（龙、黄、兴等）
         if s["pian_no"] != cur_pian:
             # 新的一篇（列傳中的另一人）：紀年主線歸零，不承接上一篇
             if cur_pian is not None:
