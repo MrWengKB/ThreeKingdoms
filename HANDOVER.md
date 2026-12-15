@@ -197,14 +197,15 @@
 - 先做通鑑（data/tongjian/years.json 已有）。做法：
   1. `python3 scripts/s2_match.py <vol> [字數]`：列出該卷存疑句（不含前史），以四字片段比對通鑑各段，顯示命中最多的年份和通鑑卷次。只看有命中的句子。
   2. 人工判斷通鑑是否把同一事繫於該年；「初」「先是」等追敘不算。成立的寫入 /tmp/s2_<vol>.py 的 R（格式同 mkov），依據寫明「《資治通鑑》卷X繫於某年」。
-  3. `python3 scripts/s2_apply.py <vol> /tmp/s2_<vol>.py`：把規則追加到 overrides（標 "第二步": true，後出覆蓋前規則），重跑 date_auto。
+  3. 規格存為 `data/dating/s2/<vol>.py`，執行 `python3 scripts/s2_apply.py <vol> data/dating/s2/<vol>.py`：只改原為存疑的句子，規則追加到 overrides（標 "第二步": true），重跑 date_auto。
   4. 重建網站、推送，在下方進度記一行。
 - 卷次順序：按通鑑命中數排：wei23 wei25 wei11 wei24 wu19 wu07 wu04 wei15 shu14 wu09 wei18 wei06 wei14 wei08 wei30 wei07 wu12 wei21 wu20 wei22 wei12 shu07 wu13 wei09 wei10 …，wei28 已試做。
 
 ### 第二步進度
 
-- 2026-12-15 通鑑核對第一批：wei28（6 組，剩存疑 47）、wei23（8 組，剩存疑 96）、wei25（9 組，剩存疑 59）、wei11（4 組，剩存疑 133）、wei24（7 組，剩存疑 103）、wu19（3 組，剩存疑 42）、wu07（6 組，剩存疑 100）、wu04（2 組，剩存疑 74）。
-  - 續做位置：wei15（按上列順序）。
+- 各卷核對規格存於 `data/dating/s2/<vol>.py`；`s2_apply.py` 只改第一步為存疑的句子，可重跑。
+- 2026-12-15 通鑑核對：wei28 wei23 wei25 wei11 wei24 wu19 wu07 wu04 wei15 shu14 wu09 wei18 wei06 wei14 wei08，共 15 卷、226 句由存疑升為推定。wei30 命中多為追敘，未改。
+  - 續做位置：wei07（接著 wu12 wei21 wu20 wei22 wei12 shu07 wu13 wei09 wei10，再做其餘各卷）。之後再用《後漢書》《晉書》《魏略輯本》。
 
 ## 每日自動執行規程
 
