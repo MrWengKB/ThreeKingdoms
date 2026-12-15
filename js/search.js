@@ -27,7 +27,7 @@
       var done = 0;
       return Promise.all(m.map(function (v, i) {
         return fetch('js/idx/' + v + '.json').then(function (r) { return r.json(); }).then(function (d) {
-          d.e.forEach(function (e) { e.f2 = e[4] + '\n' + e[6]; });
+          d.e.forEach(function (e) { e.f2 = e[4]; });
           vols[i] = d; done++; stat.textContent = '載入索引中… ' + done + '/' + m.length;
         });
       }));
@@ -89,7 +89,7 @@
       var s, zhu = '';
       if (scope === 'year') {
         s = (inText ? snippet(e[2]) : null);
-        if (!s) { s = esc(e[2].slice(0, 70)) + (e[2].length > 70 ? '…' : '') + '<br><small>依據：' + (snippet(e[6]) || esc(e[6])) + '</small>'; }
+        if (!s) { s = esc(e[2].slice(0, 70)) + (e[2].length > 70 ? '…' : ''); }
       } else {
         s = inText ? snippet(e[2]) : null;
         if (!s) { s = snippet(e[3]); zhu = '<span class="zhu">注</span>'; }

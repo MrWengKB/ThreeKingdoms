@@ -242,7 +242,7 @@ def build_search(vols, raw_vols, meta, pei_all):
                 pians.append(r["pian"])
             pei = "\n".join(pei_all[p]["text"] for p in r["pei"] if p in pei_all)
             ents.append([r["id"], year_code(r) if "公元年" in r or "歸類" in r else None,
-                         r["text"], pei, r.get("傳主") or "", pians.index(r["pian"]), r.get("依據") or ""])
+                         r["text"], pei, r.get("傳主") or "", pians.index(r["pian"])])
         data = {"vol": v["vol"], "label": f'{m["book"]}{cn_ord(m["book_no"])}', "title": m["title"], "pians": pians, "e": ents}
         (out / f'{v["vol"]}.json').write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
         manifest.append(v["vol"])
@@ -257,7 +257,7 @@ def build_search(vols, raw_vols, meta, pei_all):
 <form id="sform" class="sform" role="search" onsubmit="return false">
 <div class="smodes" role="radiogroup" aria-label="檢索範圍">
 <label><input type="radio" name="scope" value="text" checked> 原文<small>三國志正文與裴注，點結果到原傳頁</small></label>
-<label><input type="radio" name="scope" value="year"> 年表<small>各年頁的條目，含傳主與斷年依據</small></label>
+<label><input type="radio" name="scope" value="year"> 年表<small>各年頁的條目原文與傳主</small></label>
 </div>
 <input id="sq" class="sq" type="search" inputmode="search" enterkeyhint="search" placeholder="輸入關鍵字，如：赤壁、諸葛亮 司馬懿" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="檢索關鍵字">
 </form>
