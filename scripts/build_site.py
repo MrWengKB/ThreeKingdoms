@@ -73,8 +73,13 @@ def ga():
 <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');</script>"""
 
 
-def page(title, body, depth, extra_head=""):
+CAPTION = "題字集漢隸：三（乙瑛碑）・國（華山廟碑）・志（曹全碑）・編（婁機《漢隸字源》）・年（乙瑛碑）"
+
+
+def page(title, body, depth, extra_head="", hero=False):
     pre = "../" * depth
+    brand = (f'<a class="brand" href="{pre}index.html">三國志編年</a>' if hero else
+             f'<a class="brand img" href="{pre}index.html"><img src="{pre}images/title-small.jpg" alt="三國志編年" width="175" height="34"></a>')
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -87,11 +92,11 @@ def page(title, body, depth, extra_head=""):
 {extra_head}
 </head>
 <body>
-<header class="site"><a class="brand" href="{pre}index.html">三國志編年</a><span class="tag">陳壽《三國志》逐句繫年・附《資治通鑑》對照</span></header>
+<header class="site">{brand}<span class="tag">陳壽《三國志》逐句繫年・附《資治通鑑》對照</span></header>
 <main>
 {body}
 </main>
-<footer class="site">底本：維基文庫《三國志》（維基文庫點校本）、《資治通鑑》。斷年由 Claude 推定，經人工抽查，或有錯誤。</footer>
+<footer class="site">{CAPTION}。<br>底本：維基文庫《三國志》（維基文庫點校本）、《資治通鑑》。斷年由 Claude 推定，經人工抽查，或有錯誤。</footer>
 <div id="pei-pop" class="pei-pop" role="dialog" aria-modal="false" hidden><button class="close" aria-label="關閉">×</button><div class="pei-src"></div><div class="pei-body"></div></div>
 <script src="{pre}js/main.js"></script>
 </body>
@@ -292,7 +297,8 @@ def build():
                 items.append(f'<li class="todo">{label}</li>')
         n_done = sum(1 for j in range(a, b + 1) if j in done_juan)
         groups.append(f'<section><h3>{name}<span class="cnt">{n_done}/{b - a + 1}</span></h3><ol>{"".join(items)}</ol></section>')
-    body = f"""<h1>年份索引</h1>
+    body = f"""<figure class="hero"><img src="images/title.jpg" alt="三國志編年" width="1520" height="295"><figcaption>{CAPTION}</figcaption></figure>
+<h1>年份索引</h1>
 <p class="intro">把陳壽《三國志》正文逐句標注公元年份，按年重排；每年附《資治通鑑》同年原文，裴松之注以「注」字按鈕彈出。年號按年號年換算公元年。</p>
 <div class="juan-menu"><button id="juan-btn" class="juan-btn" aria-expanded="false" aria-controls="juan-pop">已斷年 {len(vols)}/65 卷 ▾</button>
 <div id="juan-pop" class="juan-pop" hidden><p class="hint">點卷名看原傳。<b>粗體</b>為已斷年，灰色為尚未斷年（只有原文與裴注）。</p><div class="juan-groups">{"".join(groups)}</div></div>
@@ -300,7 +306,7 @@ def build():
 {legend()}
 <table class="years"><thead><tr><th>公元</th><th>干支</th><th>漢／魏／晉</th><th>蜀</th><th>吳</th><th>條目</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>"""
-    (ROOT / "index.html").write_text(page("三國志編年", body, 0))
+    (ROOT / "index.html").write_text(page("三國志編年", body, 0, hero=True))
     print("built", len(vols), "卷；", sum(len(v) for v in by_year.values()), "句入年份頁；前史", len(qianshi))
 
 

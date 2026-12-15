@@ -59,3 +59,7 @@ table.years td.n{text-align:right;color:var(--accent)}
 .juan-pop li.done a{font-weight:600}
 .juan-pop li.todo a{color:#9d9184}
 .hint.pending{color:var(--doubt)}
+.brand.img{line-height:0}.brand.img img{height:34px;width:auto;display:block}
+figure.hero{margin:.8rem 0 1.2rem;text-align:center}
+figure.hero img{width:100%;height:auto;max-width:760px}
+figure.hero figcaption{font-size:.75rem;color:var(--muted);margin-top:.3rem}
