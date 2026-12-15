@@ -1,0 +1,48 @@
+(function () {
+  var data = {};
+  var el = document.getElementById('pei-data');
+  if (el) { try { data = JSON.parse(el.textContent); } catch (e) {} }
+  var pop = document.getElementById('pei-pop');
+  var current = null;
+
+  function hide() {
+    pop.hidden = true;
+    if (current) current.classList.remove('on');
+    current = null;
+  }
+
+  function show(btn) {
+    var id = btn.getAttribute('data-pei');
+    if (current === btn) { hide(); return; }
+    if (current) current.classList.remove('on');
+    current = btn;
+    btn.classList.add('on');
+    pop.querySelector('.pei-src').textContent = '裴松之注　' + id;
+    pop.querySelector('.pei-body').textContent = data[id] || '（找不到此注）';
+    pop.hidden = false;
+    var r = btn.getBoundingClientRect();
+    var w = pop.offsetWidth;
+    var left = Math.min(window.scrollX + r.left, window.scrollX + document.documentElement.clientWidth - w - 8);
+    pop.style.left = Math.max(8, left) + 'px';
+    pop.style.top = (window.scrollY + r.bottom + 6) + 'px';
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('button.pei');
+    if (btn) { e.preventDefault(); show(btn); return; }
+    if (e.target.closest('.close') || !e.target.closest('#pei-pop')) hide();
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') hide(); });
+
+  var t = document.getElementById('show-basis');
+  if (t) {
+    var saved = localStorage.getItem('showBasis');
+    if (saved === '0') t.checked = false;
+    var apply = function () {
+      document.body.classList.toggle('hide-basis', !t.checked);
+      localStorage.setItem('showBasis', t.checked ? '1' : '0');
+    };
+    t.addEventListener('change', apply);
+    apply();
+  }
+})();

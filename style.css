@@ -1,0 +1,48 @@
+:root{--bg:#f7f3ea;--paper:#fffdf8;--ink:#2a2420;--muted:#7a6f66;--line:#e4dccd;--accent:#7a2e1d;--sure:#2f6b3a;--infer:#a06a12;--doubt:#a3322a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;line-height:1.8}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+header.site{display:flex;gap:1rem;align-items:baseline;flex-wrap:wrap;padding:.8rem 1.2rem;border-bottom:1px solid var(--line);background:var(--paper)}
+.brand{font-size:1.3rem;font-weight:700;letter-spacing:.1em}.tag{color:var(--muted);font-size:.9rem}
+main{max-width:860px;margin:0 auto;padding:1rem 1.2rem 3rem}
+footer.site{max-width:860px;margin:0 auto;padding:1rem 1.2rem 2rem;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line)}
+h1{font-size:1.8rem;margin:.6rem 0}h1 .gz{font-size:1rem;color:var(--muted);font-weight:400;margin-left:.5rem}
+h2{font-size:1.3rem;border-bottom:2px solid var(--accent);padding-bottom:.2rem;margin-top:2rem}
+h2 .juan{font-size:.9rem;color:var(--muted);font-weight:400}
+h3.month{font-size:1rem;color:var(--accent);margin:1.4rem 0 .3rem}
+.intro{margin:.4rem 0}.legend{font-size:.9rem;color:var(--muted)}
+.yearnav{display:flex;justify-content:space-between;gap:1rem;font-size:.95rem;margin:.4rem 0}
+dl.eras{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;margin:.4rem 0 1rem;padding:.6rem .9rem;background:var(--paper);border:1px solid var(--line);border-radius:6px}
+dl.eras div{display:flex;gap:.5rem}dl.eras dt{color:var(--muted)}dl.eras dd{margin:0}
+ol.sents{list-style:none;padding:0;margin:0}
+li.sent{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.5rem .8rem;margin:.4rem 0}
+li.sent:target{outline:2px solid var(--accent)}
+li.sent .text{margin:0;font-size:1.08rem}
+li.sent .meta{margin:.1rem 0 0;font-size:.8rem;color:var(--muted);display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+li.sent .basis{margin:.1rem 0 0;font-size:.8rem;color:var(--muted)}
+body.hide-basis .basis{display:none}
+.sid{font-family:ui-monospace,monospace;font-size:.72rem;opacity:.7}
+.day{color:var(--ink)}
+.conf{font-size:.72rem;padding:0 .4rem;border-radius:3px;color:#fff;white-space:nowrap}
+.c-sure{background:var(--sure)}.c-infer{background:var(--infer)}.c-doubt{background:var(--doubt)}.c-none{background:#999}
+.toggle{font-size:.85rem;color:var(--muted);display:inline-block;margin:.3rem 0}
+.empty{color:var(--muted)}
+button.pei{font:inherit;font-size:.7rem;line-height:1;vertical-align:super;margin:0 .1rem;padding:.12rem .28rem;border:1px solid var(--accent);border-radius:3px;background:transparent;color:var(--accent);cursor:pointer}
+button.pei:hover,button.pei.on{background:var(--accent);color:#fff}
+.pei-pop{position:absolute;z-index:10;max-width:min(560px,92vw);max-height:60vh;overflow:auto;background:var(--paper);border:1px solid var(--accent);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:.8rem 1rem;font-size:.95rem}
+.pei-pop .close{position:sticky;top:0;float:right;border:0;background:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}
+.pei-src{font-size:.75rem;color:var(--muted);margin-bottom:.3rem}
+section.tj p{text-indent:2em;margin:.5rem 0}
+table.years td:nth-child(3){white-space:normal}
+table.years{border-collapse:collapse;width:100%;font-size:.92rem;background:var(--paper)}
+table.years th,table.years td{white-space:nowrap;line-height:1.6;border-bottom:1px solid var(--line);padding:.25rem .5rem;text-align:left}
+table.years th{color:var(--muted);font-weight:400}
+table.years tr.has td:first-child a{font-weight:700}
+table.years td.n{text-align:right;color:var(--accent)}
+.juantext p{text-indent:2em;margin:0 0 .8rem}
+.juantext{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1rem 1.2rem;font-size:1.08rem;line-height:2.1}
+.juantext .js:target{background:#f3e2c7}
+.ytag{font-family:ui-monospace,monospace;font-size:.62rem;vertical-align:sub;margin:0 .15rem;color:var(--muted)}
+.ytag.c-sure,.ytag.c-infer,.ytag.c-doubt{background:none}.ytag.c-infer{color:var(--infer)}.ytag.c-doubt{color:var(--doubt)}
+.hint{font-size:.85rem;color:var(--muted)}
+@media (max-width:600px){h1{font-size:1.4rem}table.years{font-size:.8rem}table.years td:nth-child(2),table.years th:nth-child(2){display:none}}

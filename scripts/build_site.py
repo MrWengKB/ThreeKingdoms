@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""從 data/ 生成靜態網站：index.html、years/*.html、juan/*.html。
+
+用法：python3 scripts/build_site.py
+"""
+import html
+import json
+from collections import defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FIRST, LAST = 184, 280
+GA_ID = "G-LVJJ4GY9FC"
+STEMS, BRANCHES = "甲乙丙丁戊己庚辛壬癸", "子丑寅卯辰巳午未申酉戌亥"
+DIGITS = "〇一二三四五六七八九"
+MONTH_NAMES = {1: "正月", 11: "十一月", 12: "十二月"}
+SEASON_START = {"春": 1, "夏": 4, "秋": 7, "冬": 10}
+DYN_GROUPS = [("漢／魏／晉", ("漢", "魏", "晉")), ("蜀", ("蜀",)), ("吳", ("吳",))]
+
+esc = html.escape
+
+
+def ganzhi(y):
+    return STEMS[(y - 4) % 10] + BRANCHES[(y - 4) % 12]
+
+
+def cn_num(n):
+    if n == 1:
+        return "元"
+    if n < 10:
+        return DIGITS[n]
+    t, u = divmod(n, 10)
+    return ("" if t == 1 else DIGITS[t]) + "十" + (DIGITS[u] if u else "")
+
+
+def cn_ord(n):
+    return "一" if n == 1 else cn_num(n)
+
+
+def cn_plain(n):
+    return "元" if n == 1 else cn_num(n)
+
+
+def month_label(r):
+    if r.get("月"):
+        m = r["月"]
+        name = MONTH_NAMES.get(m) or (DIGITS[m] + "月" if m < 10 else "十月")
+        return ("閏" if r.get("閏") else "") + name
+    if r.get("季"):
+        return r["季"] + "（月份不明）"
+    return "月份不明"
+
+
+def sort_key(r):
+    if r.get("月"):
+        return r["月"] + (0.5 if r.get("閏") else 0)
+    if r.get("季"):
+        return SEASON_START[r["季"]] - 0.5
+    return 99
+
+
+def era_labels(eras, y):
+    out = {}
+    for label, dyns in DYN_GROUPS:
+        names = [f"{e['dynasty'] if len(dyns) > 1 else ''}{e['name']}{cn_num(y - e['start'] + 1)}年"
+                 for e in eras if e["dynasty"] in dyns and e["start"] <= y <= e["end"]]
+        out[label] = "、".join(names) if names else "—"
+    return out
+
+
+def ga():
+    return f"""<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','{GA_ID}');</script>"""
+
+
+def page(title, body, depth, extra_head=""):
+    pre = "../" * depth
+    return f"""<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<link rel="icon" href="{pre}favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="{pre}style.css">
+{ga()}
+{extra_head}
+</head>
+<body>
+<header class="site"><a class="brand" href="{pre}index.html">三國志編年</a><span class="tag">陳壽《三國志》逐句繫年・附《資治通鑑》對照</span></header>
+<main>
+{body}
+</main>
+<footer class="site">底本：維基文庫《三國志》（維基文庫點校本）、《資治通鑑》。斷年由 Claude 推定，經人工抽查，或有錯誤。</footer>
+<div id="pei-pop" class="pei-pop" role="dialog" aria-modal="false" hidden><button class="close" aria-label="關閉">×</button><div class="pei-src"></div><div class="pei-body"></div></div>
+<script src="{pre}js/main.js"></script>
+</body>
+</html>
+"""
+
+
+def pei_button(pid):
+    return f'<button class="pei" data-pei="{pid}" title="裴注">注</button>'
+
+
+def pei_json(pei, ids):
+    data = {p: pei[p]["text"] for p in ids if p in pei}
+    return '<script type="application/json" id="pei-data">' + json.dumps(data, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+
+def conf_badge(c):
+    cls = {"明確": "c-sure", "推定": "c-infer", "存疑": "c-doubt"}.get(c, "c-none")
+    return f'<span class="conf {cls}">{esc(c or "—")}</span>'
+
+
+def sentence_li(r, vol_meta, depth):
+    pre = "../" * depth
+    src = f'{vol_meta["book"]}{cn_ord(vol_meta["book_no"])}・{r["pian"]}'
+    peis = "".join(pei_button(p) for p in r["pei"])
+    basis = esc(r.get("依據") or "")
+    day = f'<span class="day">{esc(r["日"])}</span>' if r.get("日") else ""
+    return f"""<li class="sent" id="{r['id']}">
+<p class="text">{esc(r['text'])}{peis}</p>
+<p class="meta"><a class="src" href="{pre}juan/{vol_meta['vol']}.html#{r['id']}">{esc(src)}</a>{day}{conf_badge(r['可信度'])}<span class="sid">{r['id']}</span></p>
+<p class="basis">依據：{basis}</p>
+</li>"""
+
+
+def load():
+    eras = json.loads((ROOT / "data" / "eras.json").read_text())["eras"]
+    tj = json.loads((ROOT / "data" / "tongjian" / "years.json").read_text())
+    vols = []
+    for f in sorted((ROOT / "data" / "dated").glob("*.json")):
+        vols.append(json.loads(f.read_text()))
+    return eras, tj, vols
+
+
+def build():
+    eras, tj, vols = load()
+    by_year = defaultdict(list)
+    qianshi, houji = [], []
+    pei_all, meta = {}, {}
+    for v in vols:
+        m = {k: v[k] for k in ("vol", "book", "book_no", "juan_label", "title")}
+        meta[v["vol"]] = m
+        pei_all.update(v["pei"])
+        for order, r in enumerate(v["sentences"]):
+            r = dict(r, _vol=v["vol"], _order=order)
+            y = r.get("公元年")
+            cat = r.get("歸類")
+            if cat == "評":
+                continue
+            if cat == "前史" or (y is not None and y < FIRST):
+                qianshi.append(r)
+            elif y is not None and y > LAST:
+                houji.append(r)
+            elif y is not None:
+                by_year[y].append(r)
+            else:
+                raise SystemExit(f"{r['id']} 沒有公元年，也未歸入前史：存疑句須填最可能的年份")
+
+    (ROOT / "years").mkdir(exist_ok=True)
+    (ROOT / "juan").mkdir(exist_ok=True)
+
+    # ---- 年份頁 ----
+    for y in range(FIRST, LAST + 1):
+        rows = sorted(by_year.get(y, []), key=lambda r: (sort_key(r), r["_vol"], r["_order"]))
+        labels = era_labels(eras, y)
+        prev_link = f'<a href="{y-1}.html">← {y-1}</a>' if y > FIRST else '<a href="qianshi.html">← 前史</a>'
+        next_link = f'<a href="{y+1}.html">{y+1} →</a>' if y < LAST else ""
+        nav = f'<nav class="yearnav">{prev_link}<a href="../index.html">年份索引</a>{next_link}</nav>'
+        era_html = "".join(f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>' for k, v in labels.items())
+        parts = [nav, f'<h1>{y} 年 <span class="gz">{ganzhi(y)}</span></h1>', f'<dl class="eras">{era_html}</dl>']
+        parts.append('<section class="sgz"><h2>三國志</h2>')
+        parts.append('<label class="toggle"><input type="checkbox" id="show-basis" checked> 顯示斷年依據</label>')
+        if rows:
+            cur = None
+            parts.append("<ol class=\"sents\">")
+            for r in rows:
+                ml = month_label(r)
+                if ml != cur:
+                    parts.append(f'</ol><h3 class="month">{ml}</h3><ol class="sents">')
+                    cur = ml
+                parts.append(sentence_li(r, meta[r["_vol"]], 1))
+            parts.append("</ol>")
+        else:
+            parts.append('<p class="empty">已完成斷年的各卷中，本年尚無條目。</p>')
+        parts.append("</section>")
+        t = tj.get(str(y))
+        if t:
+            paras = "".join(f"<p>{esc(p['text'])}</p>" for p in t["paras"])
+            parts.append(f'<section class="tj"><h2>資治通鑑 <span class="juan">{t["juan_label"]}・{esc(t["label"])}</span></h2>{paras}</section>')
+        parts.append(nav)
+        pids = [p for r in rows for p in r["pei"]]
+        body = "\n".join(parts) + pei_json(pei_all, pids)
+        (ROOT / "years" / f"{y}.html").write_text(page(f"{y}年（{ganzhi(y)}）・三國志編年", body, 1))
+
+    # ---- 前史 ----
+    qs = sorted(qianshi, key=lambda r: (r["公元年"] is None, r["公元年"] or 0, r["_vol"], r["_order"]))
+    parts = ['<nav class="yearnav"><a href="../index.html">年份索引</a><a href="184.html">184 →</a></nav>',
+             "<h1>前史 <span class=\"gz\">184 年以前</span></h1>",
+             '<label class="toggle"><input type="checkbox" id="show-basis" checked> 顯示斷年依據</label>']
+    cur = "init"
+    parts.append('<ol class="sents">')
+    for r in qs:
+        lab = f'{r["公元年"]} 年（{ganzhi(r["公元年"])}）' if r["公元年"] else "年份不明"
+        if lab != cur:
+            parts.append(f'</ol><h3 class="month">{lab}</h3><ol class="sents">')
+            cur = lab
+        parts.append(sentence_li(r, meta[r["_vol"]], 1))
+    parts.append("</ol>")
+    body = "\n".join(parts) + pei_json(pei_all, [p for r in qs for p in r["pei"]])
+    (ROOT / "years" / "qianshi.html").write_text(page("前史・三國志編年", body, 1))
+
+    # ---- 原傳頁 ----
+    for v in vols:
+        m = meta[v["vol"]]
+        parts = ['<nav class="yearnav"><a href="../index.html">年份索引</a></nav>',
+                 f'<h1>{esc(m["title"])} <span class="gz">{esc(m["juan_label"])}</span></h1>',
+                 '<p class="hint">每句後的小字為推定的公元年，點擊可跳到該年頁面。</p><div class="juantext">']
+        cur_para, cur_pian = None, None
+        multi = len({s["pian"] for s in v["sentences"]}) > 1
+        parts.append("<p>")
+        for r in v["sentences"]:
+            if r["pian"] != cur_pian and multi:
+                parts.append(f'</p><h2>{esc(r["pian"])}</h2><p>')
+            elif cur_para is not None and r["para"] != cur_para:
+                parts.append("</p><p>")
+            cur_pian, cur_para = r["pian"], r["para"]
+            pid = r["id"]
+            y = r.get("公元年")
+            if r.get("歸類") == "評":
+                tag = ""
+            elif r.get("歸類") == "前史" or (y and y < FIRST):
+                tag = f'<a class="ytag" href="../years/qianshi.html#{pid}">{y or "前史"}</a>'
+            elif y:
+                tag = f'<a class="ytag c-{ {"明確":"sure","推定":"infer","存疑":"doubt"}.get(r["可信度"],"none") }" href="../years/{y}.html#{pid}">{y}</a>'
+            else:
+                tag = '<span class="ytag">?</span>'
+            peis = "".join(pei_button(p) for p in r["pei"])
+            parts.append(f'<span class="js" id="{pid}">{esc(r["text"])}{tag}{peis}</span>')
+        parts.append("</p></div>")
+        body = "\n".join(parts) + pei_json(pei_all, list(v["pei"].keys()))
+        (ROOT / "juan" / f"{v['vol']}.html").write_text(page(f"{m['title']}・三國志編年", body, 1))
+
+    # ---- 首頁 ----
+    rows = []
+    for y in range(FIRST, LAST + 1):
+        lab = era_labels(eras, y)
+        n = len(by_year.get(y, []))
+        cls = ' class="has"' if n else ""
+        rows.append(f'<tr{cls}><td><a href="years/{y}.html">{y}</a></td><td>{ganzhi(y)}</td>'
+                    f'<td>{esc(lab["漢／魏／晉"])}</td><td>{esc(lab["蜀"])}</td><td>{esc(lab["吳"])}</td><td class="n">{n or ""}</td></tr>')
+    done = "、".join(f'<a href="juan/{v["vol"]}.html">{esc(meta[v["vol"]]["title"])}</a>' for v in vols)
+    body = f"""<h1>年份索引</h1>
+<p class="intro">把陳壽《三國志》正文逐句標注公元年份，按年重排；每年附《資治通鑑》同年原文，裴松之注以「注」字按鈕彈出。年號按年號年換算公元年。</p>
+<p class="intro">已斷年：{done}（試點）。<a href="years/qianshi.html">前史（184 年以前）</a>　<a href="years/208.html">試點頁：208 年</a></p>
+<p class="legend">可信度：{conf_badge("明確")} 原文或緊鄰上文有紀年　{conf_badge("推定")} 由相對時間、互見或他書推算　{conf_badge("存疑")} 只能估範圍或記載矛盾</p>
+<table class="years"><thead><tr><th>公元</th><th>干支</th><th>漢／魏／晉</th><th>蜀</th><th>吳</th><th>條目</th></tr></thead>
+<tbody>{''.join(rows)}</tbody></table>"""
+    (ROOT / "index.html").write_text(page("三國志編年", body, 0))
+    print("built", len(vols), "卷；", sum(len(v) for v in by_year.values()), "句入年份頁；前史", len(qianshi))
+
+
+if __name__ == "__main__":
+    build()
