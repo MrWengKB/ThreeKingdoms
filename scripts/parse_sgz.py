@@ -406,7 +406,7 @@ def parse(juan):
             txt = render_inline(s, variants)
             for piece, pdepth in split_sentences(txt, qstate):
                 piece = re.sub(r"<br\s*/?>", "", piece).strip()
-                if not piece:
+                if not piece or piece == "卷":  # 卷19 末尾殘留的「卷」字
                     continue
                 rec = {"n": len(pieces) + 1, "para": para_i, "pian_no": pian_no, "pian": pian_title,
                        "text": piece, "pei": [], "depth": pdepth, "blk": in_blk,

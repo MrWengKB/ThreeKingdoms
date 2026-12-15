@@ -77,7 +77,7 @@ def auto(vol):
     seeds = ov.get("seeds", {})
     cur_pian = None
     for s in d["sentences"]:
-        t = s["text"]
+        t = s["text"].replace("靑", "青")  # 異體字：卷20 作「靑龍」
         if s["pian_no"] != cur_pian:
             # 新的一篇（列傳中的另一人）：紀年主線歸零，不承接上一篇
             if cur_pian is not None:
