@@ -1,6 +1,6 @@
 {
  "juan": 57,
- "n_pieces": 325,
+ "n_pieces": 324,
  "vol": "wu12",
  "book": "吳書",
  "book_no": 12,
@@ -3722,24 +3722,6 @@
    ],
    "ping": true,
    "id": "wu12-01-0166"
-  },
-  {
-   "para": 38,
-   "pian_no": 1,
-   "pian": "朱據",
-   "text": "57",
-   "segs": [
-    {
-     "text": "57",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    325
-   ],
-   "ping": true,
-   "id": "wu12-01-0167"
   }
  ],
  "pei": {

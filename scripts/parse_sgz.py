@@ -127,6 +127,7 @@ def clean_page(t):
         start = t.index("{{header")
         t = t[find_close(t, start):]
     t = re.sub(r"\{\{(footer|西晉作品|PD-old[^}]*)\}\}", "", t)
+    t = re.sub(r"\[\[(?:category|分類|分类):[^\]]*\]\]", "", t, flags=re.I)
     t = re.sub(r"\[\[Category:[^\]]*\]\]", "", t)
     return t.strip()
 

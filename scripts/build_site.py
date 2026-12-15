@@ -298,7 +298,7 @@ def build():
                 items.append(f'<li class="todo">{label}</li>')
         n_done = sum(1 for j in range(a, b + 1) if j in done_juan)
         groups.append(f'<section><h3>{name}<span class="cnt">{n_done}/{b - a + 1}</span></h3><ol>{"".join(items)}</ol></section>')
-    body = f"""<figure class="hero"><img src="images/title.png" alt="三國志編年" width="1520" height="235"><p class="subtitle">陳壽《三國志》逐句繫年・附《資治通鑑》對照</p><figcaption>{CAPTION}</figcaption></figure>
+    body = f"""<figure class="hero"><img src="images/title.png" alt="三國志編年" width="1520" height="235"><figcaption>{CAPTION}</figcaption></figure>
 <h1>年份索引</h1>
 <p class="intro">把陳壽《三國志》正文逐句標注公元年份，按年重排；每年附《資治通鑑》同年原文，裴松之注以「注」字按鈕彈出。年號按年號年換算公元年。</p>
 <div class="juan-menu"><button id="juan-btn" class="juan-btn" aria-expanded="false" aria-controls="juan-pop">已斷年 {len(vols)}/65 卷 ▾</button>

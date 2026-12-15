@@ -1,6 +1,6 @@
 {
  "juan": 51,
- "n_pieces": 201,
+ "n_pieces": 200,
  "vol": "wu06",
  "book": "吳書",
  "book_no": 6,
@@ -2104,24 +2104,6 @@
    ],
    "ping": true,
    "id": "wu06-01-0085"
-  },
-  {
-   "para": 21,
-   "pian_no": 1,
-   "pian": "孫桓",
-   "text": "51",
-   "segs": [
-    {
-     "text": "51",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    201
-   ],
-   "ping": true,
-   "id": "wu06-01-0086"
   }
  ],
  "pei": {

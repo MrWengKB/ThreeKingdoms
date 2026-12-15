@@ -1,6 +1,6 @@
 {
  "juan": 19,
- "n_pieces": 257,
+ "n_pieces": 256,
  "vol": "wei19",
  "book": "魏書",
  "book_no": 19,
@@ -2790,24 +2790,6 @@
    ],
    "ping": true,
    "id": "wei19-01-0118"
-  },
-  {
-   "para": 23,
-   "pian_no": 1,
-   "pian": "蕭懷王曹熊",
-   "text": "19",
-   "segs": [
-    {
-     "text": "19",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    257
-   ],
-   "ping": true,
-   "id": "wei19-01-0119"
   }
  ],
  "pei": {

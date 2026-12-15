@@ -1,6 +1,6 @@
 {
  "juan": 50,
- "n_pieces": 162,
+ "n_pieces": 161,
  "vol": "wu05",
  "book": "吳書",
  "book_no": 5,
@@ -1636,24 +1636,6 @@
    ],
    "ping": true,
    "id": "wu05-01-0063"
-  },
-  {
-   "para": 27,
-   "pian_no": 1,
-   "pian": "滕夫人",
-   "text": "50",
-   "segs": [
-    {
-     "text": "50",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    162
-   ],
-   "ping": true,
-   "id": "wu05-01-0064"
   }
  ],
  "pei": {

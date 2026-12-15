@@ -1,6 +1,6 @@
 {
  "juan": 63,
- "n_pieces": 104,
+ "n_pieces": 103,
  "vol": "wu18",
  "book": "吳書",
  "book_no": 18,
@@ -1446,24 +1446,6 @@
    ],
    "ping": true,
    "id": "wu18-01-0075"
-  },
-  {
-   "para": 16,
-   "pian_no": 1,
-   "pian": "趙達",
-   "text": "63",
-   "segs": [
-    {
-     "text": "63",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    104
-   ],
-   "ping": true,
-   "id": "wu18-01-0076"
   }
  ],
  "pei": {

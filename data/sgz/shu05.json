@@ -1,6 +1,6 @@
 {
  "juan": 35,
- "n_pieces": 211,
+ "n_pieces": 210,
  "vol": "shu05",
  "book": "蜀書",
  "book_no": 5,
@@ -3095,24 +3095,6 @@
    ],
    "ping": true,
    "id": "shu05-01-0158"
-  },
-  {
-   "para": 46,
-   "pian_no": 1,
-   "pian": "董厥",
-   "text": "35",
-   "segs": [
-    {
-     "text": "35",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    211
-   ],
-   "ping": true,
-   "id": "shu05-01-0159"
   }
  ],
  "pei": {

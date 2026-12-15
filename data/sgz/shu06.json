@@ -1,6 +1,6 @@
 {
  "juan": 36,
- "n_pieces": 161,
+ "n_pieces": 160,
  "vol": "shu06",
  "book": "蜀書",
  "book_no": 6,
@@ -2772,24 +2772,6 @@
    ],
    "ping": true,
    "id": "shu06-01-0156"
-  },
-  {
-   "para": 25,
-   "pian_no": 1,
-   "pian": "趙雲",
-   "text": "36",
-   "segs": [
-    {
-     "text": "36",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    161
-   ],
-   "ping": true,
-   "id": "shu06-01-0157"
   }
  ],
  "pei": {

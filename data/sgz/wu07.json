@@ -1,6 +1,6 @@
 {
  "juan": 52,
- "n_pieces": 383,
+ "n_pieces": 382,
  "vol": "wu07",
  "book": "吳書",
  "book_no": 7,
@@ -4389,24 +4389,6 @@
    ],
    "ping": true,
    "id": "wu07-01-0193"
-  },
-  {
-   "para": 58,
-   "pian_no": 1,
-   "pian": "歩騭",
-   "text": "52",
-   "segs": [
-    {
-     "text": "52",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    383
-   ],
-   "ping": true,
-   "id": "wu07-01-0194"
   }
  ],
  "pei": {

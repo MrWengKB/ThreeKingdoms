@@ -1,6 +1,6 @@
 {
  "juan": 28,
- "n_pieces": 493,
+ "n_pieces": 492,
  "vol": "wei28",
  "book": "魏書",
  "book_no": 28,
@@ -6823,24 +6823,6 @@
    ],
    "ping": true,
    "id": "wei28-01-0347"
-  },
-  {
-   "para": 53,
-   "pian_no": 1,
-   "pian": "鍾會",
-   "text": "28",
-   "segs": [
-    {
-     "text": "28",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    493
-   ],
-   "ping": true,
-   "id": "wei28-01-0348"
   }
  ],
  "pei": {

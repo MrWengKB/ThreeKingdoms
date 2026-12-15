@@ -1,6 +1,6 @@
 {
  "juan": 48,
- "n_pieces": 333,
+ "n_pieces": 332,
  "vol": "wu03",
  "book": "吳書",
  "book_no": 3,
@@ -5773,24 +5773,6 @@
    ],
    "ping": true,
    "id": "wu03-01-0327"
-  },
-  {
-   "para": 47,
-   "pian_no": 1,
-   "pian": "孫皓",
-   "text": "48",
-   "segs": [
-    {
-     "text": "48",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    333
-   ],
-   "ping": true,
-   "id": "wu03-01-0328"
   }
  ],
  "pei": {

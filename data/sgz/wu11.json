@@ -1,6 +1,6 @@
 {
  "juan": 56,
- "n_pieces": 248,
+ "n_pieces": 247,
  "vol": "wu11",
  "book": "吳書",
  "book_no": 11,
@@ -4203,24 +4203,6 @@
    ],
    "ping": true,
    "id": "wu11-01-0242"
-  },
-  {
-   "para": 30,
-   "pian_no": 1,
-   "pian": "朱桓",
-   "text": "56",
-   "segs": [
-    {
-     "text": "56",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    248
-   ],
-   "ping": true,
-   "id": "wu11-01-0243"
   }
  ],
  "pei": {

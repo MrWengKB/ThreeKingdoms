@@ -1,6 +1,6 @@
 {
  "juan": 61,
- "n_pieces": 198,
+ "n_pieces": 197,
  "vol": "wu16",
  "book": "吳書",
  "book_no": 16,
@@ -1991,24 +1991,6 @@
    ],
    "ping": true,
    "id": "wu16-01-0080"
-  },
-  {
-   "para": 30,
-   "pian_no": 1,
-   "pian": "陸凱",
-   "text": "61",
-   "segs": [
-    {
-     "text": "61",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    198
-   ],
-   "ping": true,
-   "id": "wu16-01-0081"
   }
  ],
  "pei": {

@@ -1,6 +1,6 @@
 {
  "juan": 65,
- "n_pieces": 305,
+ "n_pieces": 304,
  "vol": "wu20",
  "book": "吳書",
  "book_no": 20,
@@ -2004,24 +2004,6 @@
    ],
    "ping": true,
    "id": "wu20-01-0038"
-  },
-  {
-   "para": 38,
-   "pian_no": 1,
-   "pian": "華覈",
-   "text": "65",
-   "segs": [
-    {
-     "text": "65",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    305
-   ],
-   "ping": true,
-   "id": "wu20-01-0039"
   }
  ],
  "pei": {

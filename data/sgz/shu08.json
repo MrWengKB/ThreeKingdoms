@@ -1,6 +1,6 @@
 {
  "juan": 38,
- "n_pieces": 194,
+ "n_pieces": 193,
  "vol": "shu08",
  "book": "蜀書",
  "book_no": 8,
@@ -2140,24 +2140,6 @@
    ],
    "ping": true,
    "id": "shu08-01-0091"
-  },
-  {
-   "para": 25,
-   "pian_no": 1,
-   "pian": "秦宓",
-   "text": "38",
-   "segs": [
-    {
-     "text": "38",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    194
-   ],
-   "ping": true,
-   "id": "shu08-01-0092"
   }
  ],
  "pei": {

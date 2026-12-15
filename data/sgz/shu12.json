@@ -1,6 +1,6 @@
 {
  "juan": 42,
- "n_pieces": 290,
+ "n_pieces": 289,
  "vol": "shu12",
  "book": "蜀書",
  "book_no": 12,
@@ -3695,24 +3695,6 @@
    ],
    "ping": true,
    "id": "shu12-01-0178"
-  },
-  {
-   "para": 36,
-   "pian_no": 1,
-   "pian": "郤正",
-   "text": "42",
-   "segs": [
-    {
-     "text": "42",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    290
-   ],
-   "ping": true,
-   "id": "shu12-01-0179"
   }
  ],
  "pei": {

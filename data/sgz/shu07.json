@@ -1,6 +1,6 @@
 {
  "juan": 37,
- "n_pieces": 89,
+ "n_pieces": 88,
  "vol": "shu07",
  "book": "蜀書",
  "book_no": 7,
@@ -1374,24 +1374,6 @@
    ],
    "ping": true,
    "id": "shu07-01-0073"
-  },
-  {
-   "para": 12,
-   "pian_no": 1,
-   "pian": "法正",
-   "text": "37",
-   "segs": [
-    {
-     "text": "37",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    89
-   ],
-   "ping": true,
-   "id": "shu07-01-0074"
   }
  ],
  "pei": {

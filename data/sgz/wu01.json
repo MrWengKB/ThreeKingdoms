@@ -1,6 +1,6 @@
 {
  "juan": 46,
- "n_pieces": 157,
+ "n_pieces": 156,
  "vol": "wu01",
  "book": "吳書",
  "book_no": 1,
@@ -2719,24 +2719,6 @@
    ],
    "ping": true,
    "id": "wu01-01-0149"
-  },
-  {
-   "para": 23,
-   "pian_no": 1,
-   "pian": "孫策",
-   "text": "46",
-   "segs": [
-    {
-     "text": "46",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    157
-   ],
-   "ping": true,
-   "id": "wu01-01-0150"
   }
  ],
  "pei": {

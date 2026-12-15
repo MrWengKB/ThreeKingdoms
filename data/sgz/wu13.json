@@ -1,6 +1,6 @@
 {
  "juan": 58,
- "n_pieces": 357,
+ "n_pieces": 356,
  "vol": "wu13",
  "book": "吳書",
  "book_no": 13,
@@ -4399,24 +4399,6 @@
    ],
    "ping": true,
    "id": "wu13-01-0213"
-  },
-  {
-   "para": 30,
-   "pian_no": 1,
-   "pian": "陸抗",
-   "text": "58",
-   "segs": [
-    {
-     "text": "58",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    357
-   ],
-   "ping": true,
-   "id": "wu13-01-0214"
   }
  ],
  "pei": {

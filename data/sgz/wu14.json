@@ -1,6 +1,6 @@
 {
  "juan": 59,
- "n_pieces": 142,
+ "n_pieces": 141,
  "vol": "wu14",
  "book": "吳書",
  "book_no": 14,
@@ -2399,24 +2399,6 @@
    ],
    "ping": true,
    "id": "wu14-01-0135"
-  },
-  {
-   "para": 19,
-   "pian_no": 1,
-   "pian": "孫奮",
-   "text": "59",
-   "segs": [
-    {
-     "text": "59",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    142
-   ],
-   "ping": true,
-   "id": "wu14-01-0136"
   }
  ],
  "pei": {

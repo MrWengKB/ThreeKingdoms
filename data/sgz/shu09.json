@@ -1,6 +1,6 @@
 {
  "juan": 39,
- "n_pieces": 132,
+ "n_pieces": 131,
  "vol": "shu09",
  "book": "蜀書",
  "book_no": 9,
@@ -2147,24 +2147,6 @@
    ],
    "ping": true,
    "id": "shu09-01-0118"
-  },
-  {
-   "para": 19,
-   "pian_no": 1,
-   "pian": "呂乂",
-   "text": "39",
-   "segs": [
-    {
-     "text": "39",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    132
-   ],
-   "ping": true,
-   "id": "shu09-01-0119"
   }
  ],
  "pei": {

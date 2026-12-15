@@ -1,6 +1,6 @@
 {
  "juan": 60,
- "n_pieces": 335,
+ "n_pieces": 334,
  "vol": "wu15",
  "book": "吳書",
  "book_no": 15,
@@ -4611,24 +4611,6 @@
    ],
    "ping": true,
    "id": "wu15-01-0237"
-  },
-  {
-   "para": 42,
-   "pian_no": 1,
-   "pian": "鍾離牧",
-   "text": "60",
-   "segs": [
-    {
-     "text": "60",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    335
-   ],
-   "ping": true,
-   "id": "wu15-01-0238"
   }
  ],
  "pei": {

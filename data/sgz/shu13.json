@@ -1,6 +1,6 @@
 {
  "juan": 43,
- "n_pieces": 236,
+ "n_pieces": 235,
  "vol": "shu13",
  "book": "蜀書",
  "book_no": 13,
@@ -3137,24 +3137,6 @@
    ],
    "ping": true,
    "id": "shu13-01-0157"
-  },
-  {
-   "para": 27,
-   "pian_no": 1,
-   "pian": "張嶷",
-   "text": "43",
-   "segs": [
-    {
-     "text": "43",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    236
-   ],
-   "ping": true,
-   "id": "shu13-01-0158"
   }
  ],
  "pei": {

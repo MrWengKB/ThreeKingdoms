@@ -1,6 +1,6 @@
 {
  "juan": 64,
- "n_pieces": 418,
+ "n_pieces": 417,
  "vol": "wu19",
  "book": "吳書",
  "book_no": 19,
@@ -4615,24 +4615,6 @@
    ],
    "ping": true,
    "id": "wu19-01-0202"
-  },
-  {
-   "para": 42,
-   "pian_no": 1,
-   "pian": "濮陽興",
-   "text": "64",
-   "segs": [
-    {
-     "text": "64",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    418
-   ],
-   "ping": true,
-   "id": "wu19-01-0203"
   }
  ],
  "pei": {

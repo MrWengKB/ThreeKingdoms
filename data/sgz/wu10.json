@@ -1,6 +1,6 @@
 {
  "juan": 55,
- "n_pieces": 383,
+ "n_pieces": 382,
  "vol": "wu10",
  "book": "吳書",
  "book_no": 10,
@@ -6439,24 +6439,6 @@
    ],
    "ping": true,
    "id": "wu10-01-0370"
-  },
-  {
-   "para": 59,
-   "pian_no": 1,
-   "pian": "丁奉",
-   "text": "55",
-   "segs": [
-    {
-     "text": "55",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    383
-   ],
-   "ping": true,
-   "id": "wu10-01-0371"
   }
  ],
  "pei": {

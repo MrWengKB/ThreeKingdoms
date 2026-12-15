@@ -1,6 +1,6 @@
 {
  "juan": 41,
- "n_pieces": 149,
+ "n_pieces": 148,
  "vol": "shu11",
  "book": "蜀書",
  "book_no": 11,
@@ -2450,24 +2450,6 @@
    ],
    "ping": true,
    "id": "shu11-01-0138"
-  },
-  {
-   "para": 19,
-   "pian_no": 1,
-   "pian": "費詩",
-   "text": "41",
-   "segs": [
-    {
-     "text": "41",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    149
-   ],
-   "ping": true,
-   "id": "shu11-01-0139"
   }
  ],
  "pei": {

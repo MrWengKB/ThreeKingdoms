@@ -1,6 +1,6 @@
 {
  "juan": 33,
- "n_pieces": 157,
+ "n_pieces": 156,
  "vol": "shu03",
  "book": "蜀書",
  "book_no": 3,
@@ -2628,23 +2628,6 @@
    ],
    "ping": true,
    "id": "shu03-01-0148"
-  },
-  {
-   "para": 46,
-   "pian_no": 1,
-   "pian": "後主 劉禪",
-   "text": "33",
-   "segs": [
-    {
-     "text": "33",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    157
-   ],
-   "id": "shu03-01-0149"
   }
  ],
  "pei": {

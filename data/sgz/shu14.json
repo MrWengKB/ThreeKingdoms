@@ -1,6 +1,6 @@
 {
  "juan": 44,
- "n_pieces": 205,
+ "n_pieces": 204,
  "vol": "shu14",
  "book": "蜀書",
  "book_no": 14,
@@ -3354,24 +3354,6 @@
    ],
    "ping": true,
    "id": "shu14-01-0187"
-  },
-  {
-   "para": 23,
-   "pian_no": 1,
-   "pian": "姜維",
-   "text": "44",
-   "segs": [
-    {
-     "text": "44",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    205
-   ],
-   "ping": true,
-   "id": "shu14-01-0188"
   }
  ],
  "pei": {

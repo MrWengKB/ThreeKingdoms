@@ -1,6 +1,6 @@
 {
  "juan": 34,
- "n_pieces": 63,
+ "n_pieces": 62,
  "vol": "shu04",
  "book": "蜀書",
  "book_no": 4,
@@ -457,24 +457,6 @@
    ],
    "ping": true,
    "id": "shu04-01-0010"
-  },
-  {
-   "para": 9,
-   "pian_no": 1,
-   "pian": "後主太子 璿",
-   "text": "34",
-   "segs": [
-    {
-     "text": "34",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    63
-   ],
-   "ping": true,
-   "id": "shu04-01-0011"
   }
  ],
  "pei": {

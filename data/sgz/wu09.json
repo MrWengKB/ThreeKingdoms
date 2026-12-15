@@ -1,6 +1,6 @@
 {
  "juan": 54,
- "n_pieces": 365,
+ "n_pieces": 364,
  "vol": "wu09",
  "book": "吳書",
  "book_no": 9,
@@ -3687,24 +3687,6 @@
    ],
    "ping": true,
    "id": "wu09-01-0148"
-  },
-  {
-   "para": 37,
-   "pian_no": 1,
-   "pian": "呂蒙",
-   "text": "54",
-   "segs": [
-    {
-     "text": "54",
-     "pei": []
-    }
-   ],
-   "pei": [],
-   "src": [
-    365
-   ],
-   "ping": true,
-   "id": "wu09-01-0149"
   }
  ],
  "pei": {
