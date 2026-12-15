@@ -3,7 +3,7 @@
 
 用法：python3 scripts/parse_sgz.py 01   → 產生 data/sgz/wei01.json
 
-切句規則（見 HANDOVER.md）：
+切句規則（見 work-records.md）：
 - 「。」「！」「？」為句末；在「」『』引號之內不切，收引號後才切。
 - 裴注 {{*|…}} 所在位置一律切開，裴注掛在它緊接的那一段正文之後。
 """
