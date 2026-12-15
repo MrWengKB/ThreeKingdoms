@@ -334,7 +334,7 @@ def build():
         lab = era_labels(eras, y)
         n = len(by_year.get(y, []))
         cls = ' class="has"' if n else ""
-        rows.append(f'<tr{cls} data-href="years/{y}.html"><td><a href="years/{y}.html">{y}</a></td><td>{ganzhi(y)}</td>'
+        rows.append(f'<tr{cls} data-href="years/{y}.html" tabindex="0" role="link" aria-label="{y} 年（{ganzhi(y)}）"><td>{y}</td><td>{ganzhi(y)}</td>'
                     f'<td>{esc(lab["漢／魏／晉"])}</td><td>{esc(lab["蜀"])}</td><td>{esc(lab["吳"])}</td><td class="n">{n or ""}</td></tr>')
     titles = json.loads((ROOT / "data" / "juan_titles.json").read_text())
     done_juan = {v["juan"]: v["vol"] for v in vols}

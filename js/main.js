@@ -64,4 +64,8 @@
     if (e.metaKey || e.ctrlKey) { window.open(tr.dataset.href, '_blank'); return; }
     location.href = tr.dataset.href;
   });
+  document.addEventListener('keydown', function (e) {
+    var tr = e.target.closest && e.target.closest('table.years tr[data-href]');
+    if (tr && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); location.href = tr.dataset.href; }
+  });
 })();
