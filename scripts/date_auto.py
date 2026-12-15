@@ -92,11 +92,13 @@ def auto(vol):
             basis_year = f"本句（主線年號{cur_era}，{sd[1]}年）"
         if s.get("ping"):
             rec = {k: s[k] for k in ("id", "para", "pian", "text", "segs", "pei")}
+            rec["傳主"] = s.get("傳主", "")
             rec.update({"原文紀年": "", "公元年": None, "季": "", "月": None, "閏": False, "日": "",
                         "依據": "陳壽評語，不繫年", "可信度": "", "歸類": "評"})
             out.append(rec)
             continue
         rec = {k: s[k] for k in ("id", "para", "pian", "text", "segs", "pei")}
+        rec["傳主"] = s.get("傳主", "")
         rec.update({"原文紀年": "", "公元年": None, "季": "", "月": None, "閏": False, "日": "",
                     "依據": "", "可信度": ""})
         ms = list(ERA_RE.finditer(t))

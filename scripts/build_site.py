@@ -141,7 +141,8 @@ def group_rows(rows, label=month_label):
         last = g[-1] if g else None
         if (last and last["_vol"] == r["_vol"] and last.get("pian") == r.get("pian")
                 and r["_order"] == last["_order"] + 1 and last.get("公元年") == r.get("公元年")
-                and label(last) == label(r) and (last.get("日") or "") == (r.get("日") or "")):
+                and label(last) == label(r) and (last.get("日") or "") == (r.get("日") or "")
+                and last.get("傳主") == r.get("傳主")):
             g.append(r)
         else:
             groups.append([r])
@@ -163,9 +164,10 @@ def sentence_li(rs, vol_meta, depth):
     basis = esc("；".join(bases))
     conf = max((x.get("可信度") for x in rs), key=lambda c: CONF_RANK.get(c, 3))
     day = f'<span class="day">{esc(r["日"])}</span>' if r.get("日") else ""
+    who = f'<span class="who">{esc(r["傳主"])}</span>' if r.get("傳主") else ""
     sid = r["id"] if len(rs) == 1 else f'{r["id"]}–{rs[-1]["id"][-4:]}'
     return f"""<li class="sent" id="{r['id']}">
-<p class="text">{body}</p>
+<p class="text">{who}{body}</p>
 <p class="meta"><a class="src" href="{pre}juan/{vol_meta['vol']}.html#{r['id']}">{esc(src)}</a>{day}{conf_badge(conf)}<span class="sid">{sid}</span></p>
 <p class="basis">依據：{basis}</p>
 </li>"""
