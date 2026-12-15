@@ -42,6 +42,7 @@
   - 底本個別錯誤在 `parse_sgz.py` 的 `SOURCE_FIXES` 修補：卷三十剔除四處誤作裴注的校勘文字，補入倭人條兩條漏掉的裴注。
   - 底本夾雜簡體字（卷十二、十六、二十二、五十二、五十七等尤多）。`scripts/epub_compare.py` 把全書（含裴注）逐字對齊漢川草廬本，凡維基為簡體而 EPUB 為對應繁體的，記入 `data/source_fixes_epub.json`（位置、原字、改字，等長替換），`parse_sgz.py` 讀檔時套用；對不齊的簡體字，若同一對應已由 EPUB 證實、或屬人工確認的純簡體字，也一併轉換。后、干、云、征、于等本身就是正字的不動。共改 14419 字，條目 id、斷年不變。需要 `pip install opencc-python-reimplemented`。
   - 同一比對中其他一字之差（非簡繁）列在 `sources/epub_diff/NN.tsv`，不自動改。成對反覆出現的（多為異體字，見 `systematic.tsv`）不看；只出現一次的 999 處交用戶過目。
+  - **異文對照表已棄用（2026-12-15）**：`epub_yiwen_review` 對照表不再處理。除個別由用戶人工指出的錯字外，異文一律以維基底本為準。已改的有：卷五郭皇后傳「十二日崩」→「十二月崩」、卷八公孫淵傳「亳毛」→「毫毛」，均記在 `parse_sgz.py` 的 `SOURCE_FIXES`。
   - 裴注已與漢川草廬本 EPUB（GitHub `Ancient-China-Books/sanguozhi`，`OEBPS/Text/NNN.htm` 的 `span.style7`）比對。卷十九、三十、四十五逐條核對，結果記在各卷 overrides 的 `_裴注核對` 欄。
 - **《資治通鑑》**：GitHub `hsing930/zizhi-tongjian` 的 `raw/juanNNN.wiki`（維基文庫 wikitext，繁體、無胡三省注），卷五十八至八十一（181–288 年），快照存 `sources/tongjian/`。`parse_tongjian.py` 剝除編者小注、頁尾導航模板、分類標記、編者段號。
 - **《後漢書》《晉書》**：GitHub `Ancient-China-Books/houhanshu`、`jinshu` 的 EPUB。`scripts/extract_hhs_jin.py` 抽出正文（去掉李賢注、晉書斠注等注文），存 `sources/hhs_jin/hhs.json`、`jin.json`。用於第二步比對和附錄。
