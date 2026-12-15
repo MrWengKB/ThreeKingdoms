@@ -190,7 +190,7 @@ def build():
         rows = sorted(by_year.get(y, []), key=lambda r: (sort_key(r), r["_vol"], r["_order"]))
         labels = era_labels(eras, y)
         prev_link = f'<a href="{y-1}.html">← {y-1}</a>' if y > FIRST else '<a href="qianshi.html">← 前史</a>'
-        next_link = f'<a href="{y+1}.html">{y+1} →</a>' if y < LAST else ""
+        next_link = f'<a href="{y+1}.html">{y+1} →</a>' if y < LAST else '<a href="houji.html">後記 →</a>'
         nav = f'<nav class="yearnav">{prev_link}<a href="../index.html">年份索引</a>{next_link}</nav>'
         era_html = "".join(f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>' for k, v in labels.items())
         parts = [nav, f'<h1>{y} 年 <span class="gz">{ganzhi(y)}</span></h1>', f'<dl class="eras">{era_html}</dl>']
@@ -237,6 +237,26 @@ def build():
     body = "\n".join(parts) + pei_json(pei_all, [p for r in qs for p in r["pei"]])
     (ROOT / "years" / "qianshi.html").write_text(page("前史・三國志編年", body, 1))
 
+    # ---- 後記（280 年以後）----
+    hj = sorted(houji, key=lambda r: (r["公元年"], r["_vol"], r["_order"]))
+    parts = [f'<nav class="yearnav"><a href="{LAST}.html">← {LAST}</a><a href="../index.html">年份索引</a><span></span></nav>',
+             f"<h1>後記 <span class=\"gz\">{LAST} 年以後</span></h1>",
+             legend(),
+             '<label class="toggle"><input type="checkbox" id="show-basis" checked> 顯示斷年依據</label>']
+    cur = "init"
+    parts.append('<ol class="sents">')
+    for r in hj:
+        lab = f'{r["公元年"]} 年（{ganzhi(r["公元年"])}）'
+        if lab != cur:
+            parts.append(f'</ol><h3 class="month">{lab}</h3><ol class="sents">')
+            cur = lab
+        parts.append(sentence_li(r, meta[r["_vol"]], 1))
+    parts.append("</ol>")
+    if not hj:
+        parts.append('<p class="empty">已完成斷年的各卷中，尚無 280 年以後的條目。</p>')
+    body = "\n".join(parts) + pei_json(pei_all, [p for r in hj for p in r["pei"]])
+    (ROOT / "years" / "houji.html").write_text(page("後記・三國志編年", body, 1))
+
     # ---- 原傳頁 ----
     for v in raw_vols:
         meta[v["vol"]] = {k: v[k] for k in ("vol", "book", "book_no", "juan_label", "title")}
@@ -265,6 +285,8 @@ def build():
                 tag = ""
             elif r.get("歸類") == "前史" or (y and y < FIRST):
                 tag = f'<a class="ytag" href="../years/qianshi.html#{pid}">{y or "前史"}</a>'
+            elif y and y > LAST:
+                tag = f'<a class="ytag" href="../years/houji.html#{pid}">{y}</a>'
             elif y:
                 tag = f'<a class="ytag c-{ {"明確":"sure","推定":"infer","存疑":"doubt"}.get(r["可信度"],"none") }" href="../years/{y}.html#{pid}">{y}</a>'
             else:
@@ -303,7 +325,7 @@ def build():
 <p class="intro">把陳壽《三國志》正文逐句標注公元年份，按年重排；每年附《資治通鑑》同年原文，裴松之注以「注」字按鈕彈出。年號按年號年換算公元年。</p>
 <div class="juan-menu"><button id="juan-btn" class="juan-btn" aria-expanded="false" aria-controls="juan-pop">已斷年 {len(vols)}/65 卷 ▾</button>
 <div id="juan-pop" class="juan-pop" hidden><p class="hint">點卷名看原傳。<b>粗體</b>為已斷年，灰色為尚未斷年（只有原文與裴注）。</p><div class="juan-groups">{"".join(groups)}</div></div>
-<a class="qs" href="years/qianshi.html">前史（184 年以前）</a></div>
+<a class="qs" href="years/qianshi.html">前史（184 年以前）</a><a class="qs" href="years/houji.html">後記（280 年以後）</a></div>
 {legend()}
 <table class="years"><thead><tr><th>公元</th><th>干支</th><th>漢／魏／晉</th><th>蜀</th><th>吳</th><th>條目</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>"""
