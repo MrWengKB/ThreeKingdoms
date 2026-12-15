@@ -71,3 +71,7 @@ footer.site{background:rgba(255,252,245,.8);border-radius:10px;margin-top:1rem;m
 figure.hero{padding-top:1.4rem}figure.hero .subtitle{margin:.6rem 0 .1rem;font-size:1.05rem;letter-spacing:.15em;color:var(--ink)}
 main{border-radius:10px;margin-top:1rem}
 li.sent .who{display:inline-block;margin-right:.45em;padding:0 .35em;border-radius:3px;background:#7a2e1d;color:#f6efe2;font-size:.85em;vertical-align:.08em}
+table.years tbody tr[data-href]{cursor:pointer;transition:background .12s}
+table.years tbody tr[data-href]:hover,table.years tbody tr[data-href]:focus-within{background:#f3e2c7}
+table.years tbody tr[data-href]:active{background:#ead3ae}
+@media (max-width:600px){table.years td{padding:.5rem .4rem}}

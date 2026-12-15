@@ -55,3 +55,13 @@
   document.addEventListener('click', function (e) { if (!pop.hidden && !e.target.closest('#juan-pop')) set(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
 })();
+
+// 首頁年份索引：整行可點
+(function () {
+  document.addEventListener('click', function (e) {
+    var tr = e.target.closest('table.years tr[data-href]');
+    if (!tr || e.target.closest('a')) return;
+    if (e.metaKey || e.ctrlKey) { window.open(tr.dataset.href, '_blank'); return; }
+    location.href = tr.dataset.href;
+  });
+})();
