@@ -80,7 +80,8 @@ def render_inline(s, variants):
             args = split_args(s[i + 2:j - 2])
             name = args[0].strip()
             if name == "!":
-                out.append("|")
+                # {{!}} 為豎線；{{!|罕用字|拆字}} 為罕用字
+                out.append(render_inline(args[1], variants) if len(args) > 1 else "|")
             elif name in ("YL", "ProperNoun", "WavyBookMark", "Wavy", "PN", "BN"):
                 out.append(render_inline(args[1] if len(args) > 1 else "", variants))
             elif name == "另":
@@ -105,7 +106,14 @@ def render_inline(s, variants):
             continue
         if s.startswith("-{", i):
             j = s.index("}-", i)
-            out.append(s[i + 2:j]); i = j + 2; continue
+            inner = s[i + 2:j]
+            # 字形轉換標記：-{A|字}-、-{zh:…;zh-hant:…}-，取繁體
+            m = re.search(r"zh-hant\s*:\s*([^;]*)", inner)
+            if m:
+                inner = m.group(1)
+            else:
+                inner = re.sub(r"^[A-Za-z;\-]+\|", "", inner)
+            out.append(inner); i = j + 2; continue
         if s.startswith("'''", i):
             i += 3; continue
         if s.startswith("''", i):
@@ -349,9 +357,27 @@ def merge_pieces(pieces):
     return entries
 
 
+# 底本修補：據漢川草廬本 EPUB 核對裴注後的更正。
+# 卷30：「漢」「難」「弁軍彌國」「馬延國」為校勘異文，非裴注；倭人條缺兩條裴注。
+SOURCE_FIXES = {
+    30: [
+        ("擅{{*|漢}}漠南", "擅漠南"),
+        ("由是邊陲差安，{{*|漢}}", "由是邊陲差安，"),
+        ("賜蹋頓、{{*|難}}", "賜蹋頓、"),
+        ("軍彌國{{*|弁軍彌國}}", "軍彌國"),
+        ("弁辰安邪國{{*|馬延國}}", "弁辰安邪國"),
+        ("人性嗜酒。", "人性嗜酒。{{*|《魏略》曰：其俗不知正歲四節，但計春耕秋收爲年紀。}}"),
+        ("{{ul|絳地交龍錦}}五匹，", "{{ul|絳地交龍錦}}五匹，{{*|臣松之以爲地應爲綈，漢文帝著皁衣謂之弋綈是也。此字不體，非魏朝之失，則傳寫者誤也。}}"),
+    ],
+}
+
+
 def parse(juan):
     code, bname, bno = book_of(juan)
     raw = (SRC / f"{juan:02d}.wiki").read_text()
+    for old, new in SOURCE_FIXES.get(juan, []):
+        assert old in raw, (juan, old)
+        raw = raw.replace(old, new, 1)
     head = re.search(r"section\s*=\s*([^\n|]*)", raw)
     title = head.group(1).strip() if head else ""
     title = re.sub(r"^.*?[•·]", "", render_inline(title, []).replace("'''", "")).strip()
@@ -393,7 +419,10 @@ def parse(juan):
                 in_blk = None; continue
             if kind == "pei":
                 variants = []
-                txt = render_inline(s, variants).strip()
+                txt = render_inline(s, variants)
+                txt = txt.replace("{壳鸟}", "鷇").replace("{罒良}", "⿱罒良")  # 底本以花括號拼字
+                txt = re.sub(r"<br\s*/?>", "\n", txt)
+                txt = re.sub(r"</?(?:u|blockquote)\s*/?>", "", txt).strip()
                 p_no += 1
                 pid = f"pei-{vol}-{p_no:03d}"
                 pei[pid] = {"text": txt}
@@ -405,7 +434,7 @@ def parse(juan):
             variants = []
             txt = render_inline(s, variants)
             for piece, pdepth in split_sentences(txt, qstate):
-                piece = re.sub(r"<br\s*/?>", "", piece).strip()
+                piece = re.sub(r"</?(?:br|u|blockquote)\s*/?>", "", piece).strip()
                 if not piece or piece == "卷":  # 卷19 末尾殘留的「卷」字
                     continue
                 rec = {"n": len(pieces) + 1, "para": para_i, "pian_no": pian_no, "pian": pian_title,

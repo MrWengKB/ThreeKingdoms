@@ -32,6 +32,7 @@ button.pei:hover,button.pei.on{background:var(--accent);color:#fff}
 .pei-pop{position:absolute;z-index:10;max-width:min(560px,92vw);max-height:60vh;overflow:auto;background:var(--paper);border:1px solid var(--accent);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:.8rem 1rem;font-size:.95rem}
 .pei-pop .close{position:sticky;top:0;float:right;border:0;background:none;font-size:1.3rem;cursor:pointer;color:var(--muted)}
 .pei-src{font-size:.75rem;color:var(--muted);margin-bottom:.3rem}
+.pei-body{white-space:pre-line}
 section.tj p{text-indent:2em;margin:.5rem 0}
 table.years td:nth-child(3){white-space:normal}
 table.years{border-collapse:collapse;width:100%;font-size:.92rem;background:var(--paper)}
