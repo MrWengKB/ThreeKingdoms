@@ -103,3 +103,10 @@ a.srch{margin-left:auto;font-size:.95rem;border:1px solid var(--accent);border-r
 .sres mark{background:#f3d98a;color:inherit;padding:0 .05em;border-radius:2px}
 .sres .zhu{font-size:.7rem;border:1px solid var(--accent);color:var(--accent);border-radius:3px;padding:0 .25rem;margin-right:.3rem}
 .smore{font:inherit;padding:.5rem 1.4rem;border:1px solid var(--accent);background:var(--paper);color:var(--accent);border-radius:6px;cursor:pointer;width:100%}
+.hsearch{display:flex;gap:.4rem;margin:.6rem 0}
+.hsearch input{flex:1 1 auto;min-width:0;box-sizing:border-box;font:inherit;font-size:1rem;padding:.4rem .6rem;border:1px solid var(--accent);border-radius:6px;background:var(--paper);color:var(--ink)}
+.hsearch select{flex:0 0 auto;font:inherit;font-size:.95rem;padding:.4rem .3rem;border:1px solid var(--accent);border-radius:6px;background:var(--paper);color:var(--ink)}
+.hsearch button{flex:0 0 auto;font:inherit;font-size:.95rem;padding:.4rem .8rem;border:1px solid var(--accent);border-radius:6px;background:var(--accent);color:#fff;cursor:pointer}
+.juan-menu{flex-wrap:wrap;gap:.4rem .9rem}
+.juan-menu>*{white-space:nowrap}
+@media (max-width:600px){.juan-menu{font-size:.88rem;gap:.35rem .7rem}.juan-btn{font-size:.88rem;padding:.25rem .6rem}}

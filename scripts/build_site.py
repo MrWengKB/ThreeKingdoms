@@ -442,12 +442,17 @@ def build():
     fulu_path = ROOT / "data" / "fulu.json"
     fulu = json.loads(fulu_path.read_text()) if fulu_path.exists() else []
     fulu_link = '<a class="qs" href="fulu.html">附錄：無傳人物</a>' if fulu else ""
+    home_search = ('<form class="hsearch" action="search.html" method="get" role="search">'
+                   '<input type="search" name="q" placeholder="輸入關鍵字，簡繁皆可" aria-label="檢索關鍵字" enterkeyhint="search" autocomplete="off">'
+                   '<select name="m" aria-label="檢索範圍"><option value="text">原文</option><option value="year">年表</option></select>'
+                   '<button type="submit">檢索</button></form>')
     body = f"""<figure class="hero"><img src="images/title.png" alt="三國志編年" width="1520" height="235"><figcaption>{CAPTION}</figcaption></figure>
 <h1>年份索引</h1>
 <p class="intro">把陳壽《三國志》正文逐句標注公元年份，按年重排；每年附《資治通鑑》同年原文，裴松之注以「注」字按鈕彈出。年號按年號年換算公元年。</p>
 <div class="juan-menu"><button id="juan-btn" class="juan-btn" aria-expanded="false" aria-controls="juan-pop">《三國志》原文 ▾</button>
 <div id="juan-pop" class="juan-pop" hidden><p class="hint">點卷名看原傳。內文句末數字為公元年份。「注」字按鈕彈出裴註。</p><div class="juan-groups">{"".join(groups)}</div></div>
-<a class="qs" href="years/qianshi.html">前史（184 年以前）</a><a class="qs" href="years/houji.html">後記（280 年以後）</a><a class="qs" href="fanli.html">凡例</a><a class="qs" href="search.html">檢索</a>{fulu_link}</div>
+<a class="qs" href="years/qianshi.html">前史（184 年以前）</a><a class="qs" href="years/houji.html">後記（280 年以後）</a><a class="qs" href="fanli.html">凡例</a>{fulu_link}</div>
+{home_search}
 {legend()}
 <table class="years"><thead><tr><th>公元</th><th>干支</th><th>漢／魏／晉</th><th>蜀</th><th>吳</th><th>條目</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>"""
