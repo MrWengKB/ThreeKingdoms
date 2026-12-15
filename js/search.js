@@ -80,6 +80,23 @@
     return (a > 0 ? '…' : '') + html + (b < raw.length ? '…' : '');
   }
 
+  // 整段高亮（用於短字串，如傳主名）
+  function hl(raw) {
+    var marks = [];
+    rx.forEach(function (t) {
+      t.lastIndex = 0; var m;
+      while ((m = t.exec(raw))) { marks.push([m.index, m.index + m[0].length]); if (!m[0].length) t.lastIndex++; }
+    });
+    marks.sort(function (x, y) { return x[0] - y[0]; });
+    var html = '', cur = 0;
+    marks.forEach(function (m) {
+      if (m[1] <= cur) return;
+      var a = Math.max(m[0], cur);
+      html += esc(raw.slice(cur, a)) + '<mark>' + esc(raw.slice(a, m[1])) + '</mark>'; cur = m[1];
+    });
+    return html + esc(raw.slice(cur));
+  }
+
   function render(from) {
     var frag = document.createDocumentFragment();
     var end = Math.min(hits.length, from + PAGE);
@@ -97,7 +114,7 @@
       var href, meta;
       if (scope === 'year') {
         href = yearHref(e[1]) + '#' + e[0];
-        meta = '<span>' + yearLabel(e[1]) + '</span>' + (e[4] ? '<span>' + esc(e[4]) + '</span>' : '') + '<span class="pz">' + esc(v.label + '・' + v.pians[e[5]]) + '</span>';
+        meta = '<span>' + yearLabel(e[1]) + '</span>' + (e[4] ? '<span class="who">' + hl(e[4]) + '</span>' : '') + '<span class="pz">' + esc(v.label + '・' + v.pians[e[5]]) + '</span>';
       } else {
         href = 'juan/' + v.vol + '.html#' + e[0];
         meta = '<span>' + esc(v.label + '・' + v.pians[e[5]]) + '</span>' + (e[1] ? '<span class="pz">' + yearLabel(e[1]) + '</span>' : '');

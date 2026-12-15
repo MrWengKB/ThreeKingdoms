@@ -110,3 +110,4 @@ a.srch{margin-left:auto;font-size:.95rem;border:1px solid var(--accent);border-r
 .juan-menu{flex-wrap:wrap;gap:.4rem .9rem}
 .juan-menu>*{white-space:nowrap}
 @media (max-width:600px){.juan-menu{font-size:.88rem;gap:.35rem .7rem}.juan-btn{font-size:.88rem;padding:.25rem .6rem}}
+.sres .rm .who{color:var(--ink);font-weight:700}
