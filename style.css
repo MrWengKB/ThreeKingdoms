@@ -63,3 +63,8 @@ table.years td.n{text-align:right;color:var(--accent)}
 figure.hero{margin:.8rem 0 1.2rem;text-align:center}
 figure.hero img{width:100%;height:auto;max-width:760px}
 figure.hero figcaption{font-size:.75rem;color:var(--muted);margin-top:.3rem}
+/* 竹簡背景（固定） */
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#ecdcc0 url(images/bg.jpg) center/cover no-repeat}
+header.site{background:rgba(255,253,248,.88);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+main{background:rgba(255,252,245,.8);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border-radius:0 0 10px 10px;margin-top:0}
+footer.site{background:rgba(255,252,245,.8);border-radius:10px;margin-top:1rem;margin-bottom:1rem}
