@@ -20,6 +20,28 @@ DYN_GROUPS = [("漢／魏／晉", ("漢", "魏", "晉")), ("蜀", ("蜀",)), ("�
 esc = html.escape
 
 
+FANLI = [
+    "<b>底本。</b>《三國志》用維基文庫《三國志（維基文庫點校本）》六十五卷，并裴松之注，繁體，新式標點；二〇二六年十二月取為快照，全程不換，以免條目編號錯亂。點校異文取正文，異文別存。《資治通鑑》用維基文庫本，無胡三省注，取卷五十八（漢靈帝光和四年）至卷八十一（晉武帝太康元年）。",
+    "<b>宗旨。</b>以陳壽正文為主，逐條標注公元年，按年重排，每年一頁；頁下附《通鑑》同年之文，以資對讀。",
+    "<b>斷年之序。</b>本條或上文有紀年者，據以換算；無者，先求本書互見，即他紀他傳所記同事之年；互見不得，次考《後漢書》《晉書》《資治通鑑》；猶不得，乃參裴注及今人考訂。每條皆注所據，以備覆核。",
+    "<b>繫年可信度。</b>分三等：<b>明確</b>，本條或緊鄰上文有年號紀年；<b>推定</b>，由「明年」「頃之」等相對時間、互見或他書推算；<b>存疑</b>，僅能估其範圍，或諸書抵牾，姑繫最近似之年，依據中具列範圍與理由。數條合為一段者，取其中最低一等。",
+    "<b>年號與公元。</b>以年號之年當公元之年，不按日月折算。如建安十三年十二月，雖已入公曆二〇九年，仍繫二〇八年。改元之年，新舊年號同繫一年，如二二〇年兼建安二十五年、延康元年、黃初元年。年號換算以漢、魏、蜀、吳、晉年號表為準，同名年號（如建興、甘露）從本卷所屬之國。",
+    "<b>景初曆。</b>魏明帝景初元年（二三七）改用景初曆，以建丑之月為正月，至景初三年復用夏正。其間魏方記事所書月份，照錄原文，不改算為夏正月份。",
+    "<b>跨年之事。</b>一條涉及數年者，如「在郡十年」，繫於起始之年，依據中注明。",
+    "<b>前史、後記。</b>中平元年（一八四）以前之家世、出身，入「前史」；太康元年（二八〇）以後之事，入「後記」。能定確年者仍記其年，頁內按年排列，年份不明者殿後。",
+    "<b>評語。</b>陳壽「評曰」及傳前序論不繫年，不入年份頁，見於原傳頁。",
+    "<b>條目。</b>原文先以「。」「！」「？」斷為小句，再合為條目：一段對話、一篇詔表書信為一條；裴注所在之處不斷句。年份頁、前史、後記中，同篇相鄰、同年同月（或月份皆不明）、同一傳主之條目，合為一段顯示，仍逐條繫年。",
+    "<b>排序。</b>同年之內，以月為序，閏月次於本月；只知季節者，列該季之首；月、季皆不明者，列於年末。同月之內，依原傳先後。",
+    "<b>傳主。</b>每段之前標其傳主。合傳按各人分篇；附傳之子孫或他人，如〈曹真傳〉之曹爽、〈孫靜傳〉之孫瑜、〈公孫度傳〉之公孫淵，標其本人；「子某嗣」一類數語帶過者，仍標本傳之人。",
+    "<b>裴注。</b>裴注夾於正文之中，今隨所接之句，以「注」字按鈕標出，點之彈出注文。裴注不作斷年第一依據，引書與正文抵牾者，從正文。",
+    "<b>通鑑對照。</b>《通鑑》以魏為正統紀年，年份頁所附即其同年之文，注明卷次。頁首並列漢／魏／晉、蜀、吳三方年號。",
+    "<b>異同兩存。</b>《三國志》與《通鑑》繫年不同者，如司馬光於《考異》中改定之年，兩存其說，不強為一。標示差異之事，尚在整理。",
+    "<b>原傳。</b>每卷另有原傳頁，按原文次第排列，各條附所繫之年，點之可至年份頁；年份頁每條之出處，點之可回原傳。未斷年之卷，原傳頁暫只有原文與裴注。",
+    "<b>題字。</b>題字集漢隸：三取〈乙瑛碑〉，國取〈華山廟碑〉，志取〈曹全碑〉，編取婁機《漢隸字源》，年取〈乙瑛碑〉。網頁圖標用〈曹全碑〉之「志」字。",
+    "<b>錯誤。</b>斷年由 Claude 推定，經人工抽查，難免訛誤，覽者正之。",
+]
+
+
 def ganzhi(y):
     return STEMS[(y - 4) % 10] + BRANCHES[(y - 4) % 12]
 
@@ -97,7 +119,7 @@ def page(title, body, depth, extra_head="", hero=False):
 <main>
 {body}
 </main>
-<footer class="site">{CAPTION}。<br>底本：維基文庫《三國志》（維基文庫點校本）、《資治通鑑》。斷年由 Claude 推定，經人工抽查，或有錯誤。</footer>
+<footer class="site"><a href="{pre}fanli.html">凡例</a>・{CAPTION}。<br>底本：維基文庫《三國志》（維基文庫點校本）、《資治通鑑》。斷年由 Claude 推定，經人工抽查，或有錯誤。</footer>
 <div id="pei-pop" class="pei-pop" role="dialog" aria-modal="false" hidden><button class="close" aria-label="關閉">×</button><div class="pei-src"></div><div class="pei-body"></div></div>
 <script src="{pre}js/main.js"></script>
 </body>
@@ -357,11 +379,17 @@ def build():
 <p class="intro">把陳壽《三國志》正文逐句標注公元年份，按年重排；每年附《資治通鑑》同年原文，裴松之注以「注」字按鈕彈出。年號按年號年換算公元年。</p>
 <div class="juan-menu"><button id="juan-btn" class="juan-btn" aria-expanded="false" aria-controls="juan-pop">已斷年 {len(vols)}/65 卷 ▾</button>
 <div id="juan-pop" class="juan-pop" hidden><p class="hint">點卷名看原傳。<b>粗體</b>為已斷年，灰色為尚未斷年（只有原文與裴注）。</p><div class="juan-groups">{"".join(groups)}</div></div>
-<a class="qs" href="years/qianshi.html">前史（184 年以前）</a><a class="qs" href="years/houji.html">後記（280 年以後）</a></div>
+<a class="qs" href="years/qianshi.html">前史（184 年以前）</a><a class="qs" href="years/houji.html">後記（280 年以後）</a><a class="qs" href="fanli.html">凡例</a></div>
 {legend()}
 <table class="years"><thead><tr><th>公元</th><th>干支</th><th>漢／魏／晉</th><th>蜀</th><th>吳</th><th>條目</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>"""
     (ROOT / "index.html").write_text(page("三國志編年", body, 0, hero=True))
+
+    # ---- 凡例 ----
+    items = "".join(f"<li>{x}</li>" for x in FANLI)
+    body = ('<nav class="yearnav"><a href="index.html">年份索引</a></nav><h1>凡例</h1>'
+            f'<ol class="fanli">{items}</ol>')
+    (ROOT / "fanli.html").write_text(page("凡例・三國志編年", body, 0))
     print("built", len(vols), "卷；", sum(len(v) for v in by_year.values()), "句入年份頁；前史", len(qianshi))
 
 
