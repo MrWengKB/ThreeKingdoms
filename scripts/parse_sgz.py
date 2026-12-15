@@ -119,6 +119,7 @@ def clean_page(t):
     t = re.sub(r"</?(onlyinclude|noinclude|includeonly)>", "", t)
     t = re.sub(r"^:+", "", t, flags=re.M)
     t = t.replace("__TOC__", "")
+    t = unwrap_quotes(t)
     # 去掉 header / footer / 分類等整行模板
     if t.lstrip().startswith("{{header"):
         start = t.index("{{header")
@@ -126,6 +127,23 @@ def clean_page(t):
     t = re.sub(r"\{\{(footer|西晉作品|PD-old[^}]*)\}\}", "", t)
     t = re.sub(r"\[\[Category:[^\]]*\]\]", "", t)
     return t.strip()
+
+
+def unwrap_quotes(t):
+    """{{quote|…}} 是引錄的文書（詔、表、書信），換成 \x01…\x02 作爲整塊的標記。"""
+    out, i = [], 0
+    while i < len(t):
+        if t.startswith("{{quote|", i) or t.startswith("{{Quote|", i):
+            try:
+                j = find_close(t, i)
+            except ValueError:
+                out.append(t[i]); i += 1; continue
+            inner = t[i + 8:j - 2]
+            out.append("\x01" + unwrap_quotes(inner).strip().replace("　", "") + "\x02")
+            i = j
+            continue
+        out.append(t[i]); i += 1
+    return "".join(out)
 
 
 def split_paras(body):
@@ -154,6 +172,12 @@ def tokenize_para(p):
     """把一段 wikitext 拆成 [('text', s) | ('pei', s)]。"""
     toks, i, buf = [], 0, []
     while i < len(p):
+        if p[i] in "\x01\x02":
+            if buf:
+                toks.append(("text", "".join(buf))); buf = []
+            toks.append(("blk_start" if p[i] == "\x01" else "blk_end", ""))
+            i += 1
+            continue
         if p.startswith("{{*|", i):
             try:
                 j = find_close(p, i)
@@ -180,7 +204,7 @@ def tokenize_para(p):
 
 
 def split_sentences(text, state):
-    """state = {"depth": n}，在同一段的各片之間保留引號層數。"""
+    """回傳 [(小句, 句末的引號層數)]；state = {"depth": n}，在同一段的各片之間保留引號層數。"""
     out, cur, depth = [], [], state["depth"]
     for ch in text:
         cur.append(ch)
@@ -189,13 +213,83 @@ def split_sentences(text, state):
         elif ch in CLOSE_Q:
             depth = max(0, depth - 1)
             if depth == 0 and len(cur) >= 2 and cur[-2] in ENDS:
-                out.append("".join(cur)); cur = []
+                out.append(("".join(cur), depth)); cur = []
         elif ch in ENDS and depth == 0:
-            out.append("".join(cur)); cur = []
+            out.append(("".join(cur), depth)); cur = []
     if "".join(cur).strip():
-        out.append("".join(cur))
+        out.append(("".join(cur), depth))
     state["depth"] = depth
     return out
+
+
+DATE_START = re.compile(
+    r"^(?:[春夏秋冬][，。正一二三四五六七八九十閏]|閏|正月|[一二三四五六七八九十]+月|[元一二三四五六七八九十廿]+年"
+    r"|[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥][，朔晦]|是歲|是月|明年|初，|..[元一二三四五六七八九十]+年)")
+SPEECH = re.compile(r"[曰云言謂問對荅答]：?「|：「|「")
+
+
+def has_speech(t):
+    return "「" in t
+
+
+def merge_pieces(pieces):
+    """把切開的小句合併成條目：
+    1. 引號未收（話還沒說完，常因裴注插在中間而切開）→ 與下一片合併；
+    2. 以「曰：」「：」結尾（引出話語或文書）→ 與下一片合併；若在段末，下一段起整段併入，直到遇到以紀年、月份開頭的段落；
+    3. {{quote}} 文書塊內的各片合成一條；
+    4. 同一段內的連續對話（前後兩片都有引號，或兩段話之間夾一句十五字以內的旁白）合成一條；以紀年、月份、干支日或「初，」開頭的片不併入。
+    """
+    entries = []
+    i = 0
+    n = len(pieces)
+    while i < n:
+        cur = [pieces[i]]
+        colon_block = False
+        while i + 1 < n:
+            a, b = cur[-1], pieces[i + 1]
+            if b["pian_no"] != a["pian_no"] or b["ping"] != a["ping"]:
+                break
+            join = False
+            date_b = bool(DATE_START.match(b["text"]))
+            if a["depth"] > 0:
+                join = True
+            elif a["blk"] and b["blk"] == a["blk"]:
+                join = True
+            elif a["text"].endswith("：") and not date_b:
+                join = True
+                if b["para"] != a["para"]:
+                    colon_block = True
+            elif b["blk"] and a["text"].endswith(("曰：", "：", "曰")):
+                join = True
+            elif colon_block and b["para"] != a["para"] and not date_b:
+                join = True
+            elif colon_block and b["para"] == a["para"]:
+                join = True
+            elif b["para"] == a["para"] and not date_b and any(has_speech(x["text"]) for x in cur):
+                if has_speech(b["text"]):
+                    join = True
+                elif len(b["text"]) <= 15 and i + 2 < n and pieces[i + 2]["para"] == b["para"] \
+                        and has_speech(pieces[i + 2]["text"]) and not DATE_START.match(pieces[i + 2]["text"]):
+                    join = True
+            if not join:
+                break
+            cur.append(b)
+            i += 1
+        i += 1
+        e = {
+            "para": cur[0]["para"], "pian_no": cur[0]["pian_no"], "pian": cur[0]["pian"],
+            "text": "".join(x["text"] for x in cur),
+            "segs": [{"text": x["text"], "pei": x["pei"]} for x in cur],
+            "pei": [p for x in cur for p in x["pei"]],
+            "src": [x["n"] for x in cur],
+        }
+        if cur[0]["ping"]:
+            e["ping"] = True
+        vs = [v for x in cur for v in x.get("variants", [])]
+        if vs:
+            e["variants"] = vs
+        entries.append(e)
+    return entries
 
 
 def parse(juan):
@@ -213,6 +307,7 @@ def parse(juan):
     variants_all = []
     s_no, p_no = 0, 0
     in_ping = False
+    pieces, blk_no, in_blk = [], 0, None
     for para_i, para in enumerate(split_paras(body)):
         para = para.strip()
         if not para:
@@ -235,39 +330,43 @@ def parse(juan):
         is_ping = in_ping or para.startswith("評曰")
         qstate = {"depth": 0}
         for kind, s in tokenize_para(para):
+            if kind == "blk_start":
+                blk_no += 1; in_blk = blk_no; continue
+            if kind == "blk_end":
+                in_blk = None; continue
             if kind == "pei":
                 variants = []
                 txt = render_inline(s, variants).strip()
                 p_no += 1
                 pid = f"pei-{vol}-{p_no:03d}"
-                pei[pid] = {"text": txt, "after": sentences[-1]["id"] if sentences else None}
+                pei[pid] = {"text": txt}
                 if variants:
                     pei[pid]["variants"] = variants
-                if sentences:
-                    sentences[-1]["pei"].append(pid)
+                if pieces:
+                    pieces[-1]["pei"].append(pid)
                 continue
             variants = []
             txt = render_inline(s, variants)
-            for piece in split_sentences(txt, qstate):
+            for piece, pdepth in split_sentences(txt, qstate):
                 piece = piece.strip()
                 if not piece:
                     continue
-                s_no += 1
-                rec = {
-                    "id": f"{vol}-{pian_no:02d}-{s_no:04d}",
-                    "para": para_i,
-                    "pian": pian_title,
-                    "text": piece,
-                    "pei": [],
-                }
-                if is_ping:
-                    rec["ping"] = True
+                rec = {"n": len(pieces) + 1, "para": para_i, "pian_no": pian_no, "pian": pian_title,
+                       "text": piece, "pei": [], "depth": pdepth, "blk": in_blk,
+                       "ping": is_ping}
                 vs = [v for v in variants if v["text"] and v["text"] in piece]
                 if vs:
                     rec["variants"] = vs
-                sentences.append(rec)
+                pieces.append(rec)
+    entries = merge_pieces(pieces)
+    for k, e in enumerate(entries, 1):
+        e["id"] = f"{vol}-{e['pian_no']:02d}-{k:04d}"
+        for pid in e["pei"]:
+            pei[pid]["after"] = e["id"]
+        sentences.append(e)
     return {
         "juan": juan,
+        "n_pieces": len(pieces),
         "vol": vol,
         "book": bname,
         "book_no": bno,

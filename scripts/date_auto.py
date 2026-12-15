@@ -66,12 +66,12 @@ def auto(vol):
     for s in d["sentences"]:
         t = s["text"]
         if s.get("ping"):
-            rec = {k: s[k] for k in ("id", "para", "pian", "text", "pei")}
+            rec = {k: s[k] for k in ("id", "para", "pian", "text", "segs", "pei")}
             rec.update({"原文紀年": "", "公元年": None, "季": "", "月": None, "閏": False, "日": "",
                         "依據": "陳壽評語，不繫年", "可信度": "", "歸類": "評"})
             out.append(rec)
             continue
-        rec = {k: s[k] for k in ("id", "para", "pian", "text", "pei")}
+        rec = {k: s[k] for k in ("id", "para", "pian", "text", "segs", "pei")}
         rec.update({"原文紀年": "", "公元年": None, "季": "", "月": None, "閏": False, "日": "",
                     "依據": "", "可信度": ""})
         ms = list(ERA_RE.finditer(t))

@@ -99,6 +99,12 @@ def page(title, body, depth, extra_head=""):
 """
 
 
+def seg_html(r):
+    """條目文字：各小句之後接該處的裴注按鈕。"""
+    segs = r.get("segs") or [{"text": r["text"], "pei": r["pei"]}]
+    return "".join(esc(sg["text"]) + "".join(pei_button(p) for p in sg["pei"]) for sg in segs)
+
+
 def pei_button(pid):
     return f'<button class="pei" data-pei="{pid}" title="裴注">注</button>'
 
@@ -116,11 +122,11 @@ def conf_badge(c):
 def sentence_li(r, vol_meta, depth):
     pre = "../" * depth
     src = f'{vol_meta["book"]}{cn_ord(vol_meta["book_no"])}・{r["pian"]}'
-    peis = "".join(pei_button(p) for p in r["pei"])
+    body = seg_html(r)
     basis = esc(r.get("依據") or "")
     day = f'<span class="day">{esc(r["日"])}</span>' if r.get("日") else ""
     return f"""<li class="sent" id="{r['id']}">
-<p class="text">{esc(r['text'])}{peis}</p>
+<p class="text">{body}</p>
 <p class="meta"><a class="src" href="{pre}juan/{vol_meta['vol']}.html#{r['id']}">{esc(src)}</a>{day}{conf_badge(r['可信度'])}<span class="sid">{r['id']}</span></p>
 <p class="basis">依據：{basis}</p>
 </li>"""
@@ -237,8 +243,7 @@ def build():
                 tag = f'<a class="ytag c-{ {"明確":"sure","推定":"infer","存疑":"doubt"}.get(r["可信度"],"none") }" href="../years/{y}.html#{pid}">{y}</a>'
             else:
                 tag = '<span class="ytag">?</span>'
-            peis = "".join(pei_button(p) for p in r["pei"])
-            parts.append(f'<span class="js" id="{pid}">{esc(r["text"])}{tag}{peis}</span>')
+            parts.append(f'<span class="js" id="{pid}">{seg_html(r)}{tag}</span>')
         parts.append("</p></div>")
         body = "\n".join(parts) + pei_json(pei_all, list(v["pei"].keys()))
         (ROOT / "juan" / f"{v['vol']}.html").write_text(page(f"{m['title']}・三國志編年", body, 1))
