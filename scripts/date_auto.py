@@ -50,7 +50,7 @@ def era_year(eras, name, n, prefer=("漢", "魏")):
 NUM = r"(元|[一二三四五六七八九十廿]+)"
 MONTH_RE = re.compile(r"(?:^|[，。；年])((?:春|夏|秋|冬)?)(閏)?(正|十一|十二|[一二三四五六七八九十])月")
 SEASON_RE = re.compile(r"^(春|夏|秋|冬)[，。]")
-DAY_RE = re.compile(r"(?:^|月|，)(" + "|".join(GANZHI) + r")(?:朔)?[，。]")
+DAY_RE = re.compile(r"(?:^|月|，)(" + "|".join(GANZHI) + r")(?:朔|晦)?[，。]")
 
 
 def auto(vol):
@@ -65,12 +65,28 @@ def auto(vol):
     out = []
     for s in d["sentences"]:
         t = s["text"]
+        if s.get("ping"):
+            rec = {k: s[k] for k in ("id", "para", "pian", "text", "pei")}
+            rec.update({"原文紀年": "", "公元年": None, "季": "", "月": None, "閏": False, "日": "",
+                        "依據": "陳壽評語，不繫年", "可信度": "", "歸類": "評"})
+            out.append(rec)
+            continue
         rec = {k: s[k] for k in ("id", "para", "pian", "text", "pei")}
         rec.update({"原文紀年": "", "公元年": None, "季": "", "月": None, "閏": False, "日": "",
                     "依據": "", "可信度": ""})
-        m = ERA_RE.search(t)
+        ms = list(ERA_RE.finditer(t))
+        m = ms[-1] if (ms and "改" in t) else (ms[0] if ms else None)
         bm = BARE_RE.search(t)
-        if m and t.index(m.group(0)) < 12:
+        flash = t.startswith("初，") and m is not None
+        if flash:
+            # 追敘：本句用所記年份，不改變主線紀年
+            rec["原文紀年"] = m.group(0)
+            rec["公元年"] = era_year(eras, m.group(1), cn2int(m.group(2)))
+            rec["可信度"] = "明確"
+            rec["依據"] = f"追敘，本句「{m.group(0)}」"
+            out.append(rec)
+            continue
+        if m and (t.index(m.group(0)) < 12 or "改" in t):
             cur_era = m.group(1)
             cur_year = era_year(eras, cur_era, cn2int(m.group(2)))
             cur_month, cur_leap, cur_season = None, False, None
@@ -93,7 +109,9 @@ def auto(vol):
         else:
             rec["可信度"] = "明確" if cur_year else ""
         mm = MONTH_RE.search("，" + t[:14])
-        if mm:
+        if re.match(r"^閏月", t):
+            cur_leap = True
+        elif mm:
             cur_month = MONTHS[mm.group(3)]
             cur_leap = bool(mm.group(2))
             cur_season = "春夏秋冬"[(cur_month - 1) // 3]

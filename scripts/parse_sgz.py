@@ -66,6 +66,11 @@ def find_close(s, i, op="{{", cl="}}"):
     raise ValueError("unbalanced at %d" % i)
 
 
+DROP_TEMPLATES = {"wikipedia", "Wikipedia", "header", "header2", "footer", "Textquality", "PD-old", "西晉作品"}
+UNKNOWN = set()
+WARN = []
+
+
 def render_inline(s, variants):
     """把非裴注的行內標記轉成純文字。variants 收集 {{另|正文|異文}}。"""
     out, i = [], 0
@@ -83,8 +88,11 @@ def render_inline(s, variants):
                 if len(args) > 2:
                     variants.append({"text": main, "variant": render_inline(args[2], variants)})
                 out.append(main)
+            elif name in DROP_TEMPLATES:
+                pass
             else:
-                # 不認識的模板：保留第一個參數的文字（如有）
+                # 不認識的模板：保留最後一個參數的文字，並記錄下來供檢查
+                UNKNOWN.add(name)
                 if len(args) > 1:
                     out.append(render_inline(args[-1], variants))
             i = j
@@ -108,6 +116,9 @@ def render_inline(s, variants):
 
 def clean_page(t):
     t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
+    t = re.sub(r"</?(onlyinclude|noinclude|includeonly)>", "", t)
+    t = re.sub(r"^:+", "", t, flags=re.M)
+    t = t.replace("__TOC__", "")
     # 去掉 header / footer / 分類等整行模板
     if t.lstrip().startswith("{{header"):
         start = t.index("{{header")
@@ -115,6 +126,22 @@ def clean_page(t):
     t = re.sub(r"\{\{(footer|西晉作品|PD-old[^}]*)\}\}", "", t)
     t = re.sub(r"\[\[Category:[^\]]*\]\]", "", t)
     return t.strip()
+
+
+def split_paras(body):
+    """按空行分段，但不切開跨越空行的模板（如跨段的裴注）。"""
+    paras, cur, depth, i = [], [], 0, 0
+    while i < len(body):
+        if body.startswith("{{", i) or body.startswith("[[", i):
+            depth += 1; cur.append(body[i:i + 2]); i += 2; continue
+        if (body.startswith("}}", i) or body.startswith("]]", i)) and depth:
+            depth -= 1; cur.append(body[i:i + 2]); i += 2; continue
+        m = re.match(r"\n[ \t]*\n", body[i:])
+        if m and depth == 0:
+            paras.append("".join(cur)); cur = []; i += m.end(); continue
+        cur.append(body[i]); i += 1
+    paras.append("".join(cur))
+    return paras
 
 
 # ---------- 切句 ----------
@@ -128,14 +155,23 @@ def tokenize_para(p):
     toks, i, buf = [], 0, []
     while i < len(p):
         if p.startswith("{{*|", i):
-            j = find_close(p, i)
+            try:
+                j = find_close(p, i)
+            except ValueError:
+                WARN.append(f"未閉合的裴注，位置 {i}：{p[i:i+30]}")
+                j = len(p) + 2
+                p = p + "}}"
             if buf:
                 toks.append(("text", "".join(buf))); buf = []
             toks.append(("pei", p[i + 4:j - 2]))
             i = j
             continue
         if p.startswith("{{", i) or p.startswith("[[", i):
-            j = find_close(p, i)
+            try:
+                j = find_close(p, i)
+            except ValueError:
+                WARN.append(f"未閉合的標記，位置 {i}：{p[i:i+30]}")
+                buf.append(p[i]); i += 1; continue
             buf.append(p[i:j]); i = j; continue
         buf.append(p[i]); i += 1
     if buf:
@@ -176,24 +212,27 @@ def parse(juan):
     sentences, pei = [], {}
     variants_all = []
     s_no, p_no = 0, 0
-    pending_heading = None
-    for para_i, para in enumerate(re.split(r"\n\s*\n", body)):
+    in_ping = False
+    for para_i, para in enumerate(split_paras(body)):
         para = para.strip()
         if not para:
             continue
-        m = re.match(r"^==\s*(.*?)\s*==$", para)
         lines = para.split("\n")
-        if lines and re.match(r"^==[^=].*==$", lines[0]):
-            h = re.match(r"^==\s*(.*?)\s*==$", lines[0]).group(1)
-            h = render_inline(h, [])
-            if sentences:
-                pian_no += 1
-            pian_title = h
-            para = "\n".join(lines[1:]).strip()
-            if not para:
-                continue
+        while lines and re.match(r"^=+[^=].*=+$", lines[0].strip()):
+            hl = lines.pop(0).strip()
+            level = len(hl) - len(hl.lstrip("="))
+            h = render_inline(hl.strip("= "), []).strip("【】 ")
+            if h.startswith("評"):
+                in_ping = True
+            elif level == 2:
+                if sentences:
+                    pian_no += 1
+                pian_title = h
+        para = "\n".join(lines).strip()
+        if not para:
+            continue
         para = para.replace("\n", "")
-        is_ping = para.startswith("評曰")
+        is_ping = in_ping or para.startswith("評曰")
         qstate = {"depth": 0}
         for kind, s in tokenize_para(para):
             if kind == "pei":
@@ -244,4 +283,9 @@ if __name__ == "__main__":
     for a in sys.argv[1:]:
         d = parse(int(a))
         (OUT / f"{d['vol']}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1))
-        print(d["vol"], d["title"], len(d["sentences"]), "句", len(d["pei"]), "注")
+        print(d["vol"], d["title"], len(d["sentences"]), "句", len(d["pei"]), "注",
+              "篇：" + "、".join(dict.fromkeys(x["pian"] for x in d["sentences"])))
+    for w in WARN:
+        print("警告：", w)
+    if UNKNOWN:
+        print("未知模板（取最後一個參數）：", "、".join(sorted(UNKNOWN)))
