@@ -65,7 +65,7 @@ def auto(vol):
         return era_year(eras, name, n, prefer=pref)
     era_names = sorted({e["name"] for e in eras}, key=len, reverse=True)
     ERA_RE = re.compile("(" + "|".join(era_names) + ")" + NUM + "年")
-    BARE_RE = re.compile(r"^(?:是歲|其)?" + NUM + r"年(?:春|夏|秋|冬|正月|[一二三四五六七八九十]+月|，)")
+    BARE_RE = re.compile(r"^(?:是歲|其)?" + NUM + r"年(?:春|夏|秋|冬|正月|閏|[一二三四五六七八九十]+月|，)")
 
     d = json.loads((ROOT / "data" / "sgz" / f"{vol}.json").read_text())
     cur_era, cur_year, cur_month, cur_leap, cur_season = None, None, None, False, None
