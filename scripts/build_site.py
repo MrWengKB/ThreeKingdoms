@@ -130,15 +130,43 @@ def legend():
             f'　{conf_badge("存疑")} 只能估範圍或記載矛盾</p>')
 
 
-def sentence_li(r, vol_meta, depth):
+CONF_RANK = {"明確": 0, "推定": 1, "存疑": 2}
+
+
+def group_rows(rows, label=month_label):
+    """把同一篇原文相鄰、同年同月（或同為月份不明）、同日的條目合成一段顯示。資料仍逐句繫年。"""
+    groups = []
+    for r in rows:
+        g = groups[-1] if groups else None
+        last = g[-1] if g else None
+        if (last and last["_vol"] == r["_vol"] and last.get("pian") == r.get("pian")
+                and r["_order"] == last["_order"] + 1 and last.get("公元年") == r.get("公元年")
+                and label(last) == label(r) and (last.get("日") or "") == (r.get("日") or "")):
+            g.append(r)
+        else:
+            groups.append([r])
+    return groups
+
+
+def sentence_li(rs, vol_meta, depth):
+    if isinstance(rs, dict):
+        rs = [rs]
+    r = rs[0]
     pre = "../" * depth
     src = f'{vol_meta["book"]}{cn_ord(vol_meta["book_no"])}・{r["pian"]}'
-    body = seg_html(r)
-    basis = esc(r.get("依據") or "")
+    body = seg_html(r) + "".join(f'<span class="anchor" id="{x["id"]}"></span>' + seg_html(x) for x in rs[1:])
+    bases = []
+    for x in rs:
+        b = x.get("依據") or ""
+        if b and b not in bases:
+            bases.append(b)
+    basis = esc("；".join(bases))
+    conf = max((x.get("可信度") for x in rs), key=lambda c: CONF_RANK.get(c, 3))
     day = f'<span class="day">{esc(r["日"])}</span>' if r.get("日") else ""
+    sid = r["id"] if len(rs) == 1 else f'{r["id"]}–{rs[-1]["id"][-4:]}'
     return f"""<li class="sent" id="{r['id']}">
 <p class="text">{body}</p>
-<p class="meta"><a class="src" href="{pre}juan/{vol_meta['vol']}.html#{r['id']}">{esc(src)}</a>{day}{conf_badge(r['可信度'])}<span class="sid">{r['id']}</span></p>
+<p class="meta"><a class="src" href="{pre}juan/{vol_meta['vol']}.html#{r['id']}">{esc(src)}</a>{day}{conf_badge(conf)}<span class="sid">{sid}</span></p>
 <p class="basis">依據：{basis}</p>
 </li>"""
 
@@ -200,12 +228,12 @@ def build():
         if rows:
             cur = None
             parts.append("<ol class=\"sents\">")
-            for r in rows:
-                ml = month_label(r)
+            for g in group_rows(rows):
+                ml = month_label(g[0])
                 if ml != cur:
                     parts.append(f'</ol><h3 class="month">{ml}</h3><ol class="sents">')
                     cur = ml
-                parts.append(sentence_li(r, meta[r["_vol"]], 1))
+                parts.append(sentence_li(g, meta[g[0]["_vol"]], 1))
             parts.append("</ol>")
         else:
             parts.append('<p class="empty">已完成斷年的各卷中，本年尚無條目。</p>')
@@ -227,12 +255,13 @@ def build():
              '<label class="toggle"><input type="checkbox" id="show-basis" checked> 顯示斷年依據</label>']
     cur = "init"
     parts.append('<ol class="sents">')
-    for r in qs:
+    for g in group_rows(qs):
+        r = g[0]
         lab = f'{r["公元年"]} 年（{ganzhi(r["公元年"])}）' if r["公元年"] else "年份不明"
         if lab != cur:
             parts.append(f'</ol><h3 class="month">{lab}</h3><ol class="sents">')
             cur = lab
-        parts.append(sentence_li(r, meta[r["_vol"]], 1))
+        parts.append(sentence_li(g, meta[r["_vol"]], 1))
     parts.append("</ol>")
     body = "\n".join(parts) + pei_json(pei_all, [p for r in qs for p in r["pei"]])
     (ROOT / "years" / "qianshi.html").write_text(page("前史・三國志編年", body, 1))
@@ -245,12 +274,13 @@ def build():
              '<label class="toggle"><input type="checkbox" id="show-basis" checked> 顯示斷年依據</label>']
     cur = "init"
     parts.append('<ol class="sents">')
-    for r in hj:
+    for g in group_rows(hj):
+        r = g[0]
         lab = f'{r["公元年"]} 年（{ganzhi(r["公元年"])}）'
         if lab != cur:
             parts.append(f'</ol><h3 class="month">{lab}</h3><ol class="sents">')
             cur = lab
-        parts.append(sentence_li(r, meta[r["_vol"]], 1))
+        parts.append(sentence_li(g, meta[r["_vol"]], 1))
     parts.append("</ol>")
     if not hj:
         parts.append('<p class="empty">已完成斷年的各卷中，尚無 280 年以後的條目。</p>')

@@ -16,7 +16,7 @@ dl.eras{display:flex;flex-wrap:wrap;gap:.3rem 1.5rem;margin:.4rem 0 1rem;padding
 dl.eras div{display:flex;gap:.5rem}dl.eras dt{color:var(--muted)}dl.eras dd{margin:0}
 ol.sents{list-style:none;padding:0;margin:0}
 li.sent{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.5rem .8rem;margin:.4rem 0}
-li.sent:target{outline:2px solid var(--accent)}
+li.sent:target,li.sent:has(.anchor:target){outline:2px solid var(--accent)}
 li.sent .text{margin:0;font-size:1.08rem}
 li.sent .meta{margin:.1rem 0 0;font-size:.8rem;color:var(--muted);display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
 li.sent .basis{margin:.1rem 0 0;font-size:.8rem;color:var(--muted)}
