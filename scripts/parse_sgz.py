@@ -114,6 +114,18 @@ def render_inline(s, variants):
     return "".join(out)
 
 
+def _straight_quotes(line):
+    if line.count('"') == 0 or line.count('"') % 2:
+        return line
+    out, opn = [], True
+    for ch in line:
+        if ch == '"':
+            out.append("「" if opn else "」"); opn = not opn
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def clean_page(t):
     t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
     t = re.sub(r"</?(onlyinclude|noinclude|includeonly)>", "", t)
@@ -129,6 +141,9 @@ def clean_page(t):
     t = re.sub(r"\{\{(footer|西晉作品|PD-old[^}]*)\}\}", "", t)
     t = re.sub(r"\[\[(?:category|分類|分类):[^\]]*\]\]", "", t, flags=re.I)
     t = re.sub(r"\[\[Category:[^\]]*\]\]", "", t)
+    # 部分卷用“”‘’或成對的直引號，統一成「」『』，以便對話合併
+    t = t.replace("“", "「").replace("”", "」").replace("‘", "『").replace("’", "』")
+    t = "\n".join(_straight_quotes(line) for line in t.split("\n"))
     t = re.sub(r"^(=+[^=\n].*?=+)[ \t]*$", r"\n\1\n", t, flags=re.M)  # 標題獨立成段
     return t.strip()
 
