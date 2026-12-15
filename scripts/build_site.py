@@ -374,12 +374,15 @@ def build():
                 items.append(f'<li class="todo">{label}</li>')
         n_done = sum(1 for j in range(a, b + 1) if j in done_juan)
         groups.append(f'<section><h3>{name}<span class="cnt">{n_done}/{b - a + 1}</span></h3><ol>{"".join(items)}</ol></section>')
+    fulu_path = ROOT / "data" / "fulu.json"
+    fulu = json.loads(fulu_path.read_text()) if fulu_path.exists() else []
+    fulu_link = '<a class="qs" href="fulu.html">附錄：無傳人物</a>' if fulu else ""
     body = f"""<figure class="hero"><img src="images/title.png" alt="三國志編年" width="1520" height="235"><figcaption>{CAPTION}</figcaption></figure>
 <h1>年份索引</h1>
 <p class="intro">把陳壽《三國志》正文逐句標注公元年份，按年重排；每年附《資治通鑑》同年原文，裴松之注以「注」字按鈕彈出。年號按年號年換算公元年。</p>
 <div class="juan-menu"><button id="juan-btn" class="juan-btn" aria-expanded="false" aria-controls="juan-pop">已斷年 {len(vols)}/65 卷 ▾</button>
 <div id="juan-pop" class="juan-pop" hidden><p class="hint">點卷名看原傳。<b>粗體</b>為已斷年，灰色為尚未斷年（只有原文與裴注）。</p><div class="juan-groups">{"".join(groups)}</div></div>
-<a class="qs" href="years/qianshi.html">前史（184 年以前）</a><a class="qs" href="years/houji.html">後記（280 年以後）</a><a class="qs" href="fanli.html">凡例</a></div>
+<a class="qs" href="years/qianshi.html">前史（184 年以前）</a><a class="qs" href="years/houji.html">後記（280 年以後）</a><a class="qs" href="fanli.html">凡例</a>{fulu_link}</div>
 {legend()}
 <table class="years"><thead><tr><th>公元</th><th>干支</th><th>漢／魏／晉</th><th>蜀</th><th>吳</th><th>條目</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>"""
@@ -390,6 +393,26 @@ def build():
     body = ('<nav class="yearnav"><a href="index.html">年份索引</a></nav><h1>凡例</h1>'
             f'<ol class="fanli">{items}</ol>')
     (ROOT / "fanli.html").write_text(page("凡例・三國志編年", body, 0))
+    # ---- 附錄：《三國志》無傳者在《後漢書》《晉書》的本傳 ----
+    if fulu:
+        (ROOT / "fulu").mkdir(exist_ok=True)
+        groups = {}
+        for k, f in enumerate(fulu, 1):
+            groups.setdefault(f["book"], []).append(f'<li><a href="fulu/{k:02d}.html">{esc(f["name"])}</a><span class="src">{esc(f["juan"])}</span></li>')
+            nav = ['<a href="../index.html">年份索引</a>', '<a href="../fulu.html">附錄目錄</a>']
+            if k > 1:
+                nav.append(f'<a href="{k - 1:02d}.html">← {esc(fulu[k - 2]["name"])}</a>')
+            if k < len(fulu):
+                nav.append(f'<a href="{k + 1:02d}.html">{esc(fulu[k]["name"])} →</a>')
+            paras = "".join(f"<p>{esc(x)}</p>" for x in f["paras"])
+            body = (f'<nav class="yearnav">{"".join(nav)}</nav><h1>{esc(f["name"])}</h1>'
+                    f'<p class="intro">《{esc(f["book"])}》{esc(f["juan"])}。原文照錄，不繫年、不考證，注文從略。</p>'
+                    f'<article class="fulu">{paras}</article>')
+            (ROOT / "fulu" / f"{k:02d}.html").write_text(page(f'{f["name"]}・附錄・三國志編年', body, 1))
+        secs = "".join(f'<section><h2>《{b}》</h2><ul class="fulu-list">{"".join(v)}</ul></section>' for b, v in groups.items())
+        body = ('<nav class="yearnav"><a href="index.html">年份索引</a></nav><h1>附錄：無傳人物</h1>'
+                '<p class="intro">活躍於 184–280 年、而《三國志》沒有為之立傳的人物，收錄其在《後漢書》《晉書》中的本傳原文，不繫年、不考證。底本：漢川草廬本《後漢書》《晉書》（正文，注文從略）。</p>' + secs)
+        (ROOT / "fulu.html").write_text(page("附錄・三國志編年", body, 0))
     print("built", len(vols), "卷；", sum(len(v) for v in by_year.values()), "句入年份頁；前史", len(qianshi))
 
 

@@ -7,7 +7,7 @@ for code,name in (('hhs','houhanshu'),('jin','jinshu')):
     for f in sorted((src/name/'OEBPS'/'Text').glob('*.htm*')):
         t=f.read_text(encoding='utf-8')
         m=re.search(r'<title>([^<]*)',t); title=m.group(1).strip() if m else f.stem
-        t=re.sub(r'<span class="style7">.*?</span>','',t,flags=re.S)
+        t=re.sub(r'<span class="(?:style7|jiaozhusup|jiazhu)">.*?</span>','',t,flags=re.S)
         t=re.sub(r'<head>.*?</head>','',t,flags=re.S)
         t=html.unescape(re.sub(r'<[^>]+>','',t))
         t='\n'.join(l.strip() for l in t.split('\n') if l.strip())
