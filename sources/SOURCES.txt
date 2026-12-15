@@ -1,2 +1,3 @@
 sanguozhi: 維基文庫《三國志 (維基文庫點校本)》卷01–65 wikitext，2026-12-15 經瀏覽器用 MediaWiki API 取得；各卷 revid 見 dianjiao/REVISIONS.json
 tongjian: hsing930/zizhi-tongjian @ dd4412cfce9e9b0a9dc89043e070d0078d287387
+hhs: Ancient-China-Books/houhanshu, jin: Ancient-China-Books/jinshu (GitHub EPUB, 2026-12-15)
