@@ -260,6 +260,9 @@ def ends_sentence(t):
     return bool(t) and t[-1] in ENDS
 
 
+ZAN_BIO = re.compile(r"^(?:[\u4e00-\u9fff]{1,4}，?本?名[\u4e00-\u9fff]{1,2}[，。]|[\u4e00-\u9fff]{1,3}字[\u4e00-\u9fff]{2}[，、]|時又有)")
+
+
 def merge_pieces(pieces):
     """把切開的小句合併成條目：
     0. 同一段內，前一片不以句號、歎號、問號（或其後的引號）結尾 → 句子未完，與下一片合併；裴注按鈕留在句中原位；
@@ -267,10 +270,13 @@ def merge_pieces(pieces):
     2. 以「曰：」「：」結尾（引出話語或文書）→ 與下一片合併；若在段末，下一段起整段併入，直到遇到以紀年、月份開頭的段落；
     3. {{quote}} 文書塊內的各片合成一條；
     4. 同一段內的連續對話（前後兩片都有引號，或兩段話之間夾一句十五字以內的旁白）合成一條；以紀年、月份、干支日或「初，」開頭的片不併入。
+    5. 贊體（卷45《季漢輔臣贊》，有「──贊某某」標題的卷）：每首贊文連同其「──贊」標題為一條；其後陳壽自注的小傳，每人合為一條（遇「某名某」「某字某」「時又有」另起）。
     """
     entries = []
     i = 0
     n = len(pieces)
+    zan = any(x["text"].startswith("──贊") for x in pieces)
+    zan_on = False
     while i < n:
         cur = [pieces[i]]
         colon_block = False
@@ -280,6 +286,24 @@ def merge_pieces(pieces):
                 break
             join = False
             date_b = bool(DATE_START.match(b["text"]))
+            if zan:
+                if a["text"].startswith("──"):
+                    zan_on = True
+                # 贊體（如卷45《季漢輔臣贊》）：每首贊文連同其後「──贊某某」標題為一條，標題後的小傳另起
+                if a["text"].startswith("──"):
+                    break
+                if any("　　" in x["text"] for x in cur):
+                    cur.append(b)
+                    i += 1
+                    continue
+                # 贊後小傳：同一人的小傳合為一條，遇下一首贊文或下一人（「某名某」「某字某」「時又有」）另起
+                if zan_on and not colon_block and "　　" not in b["text"] and not b["text"].startswith("──") \
+                        and not ZAN_BIO.match(b["text"]) and not a["text"].startswith("──"):
+                    cur.append(b)
+                    i += 1
+                    continue
+                if ("　　" in b["text"] or ZAN_BIO.match(b["text"])) and not a["text"].endswith("："):
+                    break
             if b["para"] == a["para"] and not ends_sentence(a["text"]):
                 join = True  # 句子未完（多因裴注插在句中而切開）
             elif a["depth"] > 0:
@@ -381,7 +405,7 @@ def parse(juan):
             variants = []
             txt = render_inline(s, variants)
             for piece, pdepth in split_sentences(txt, qstate):
-                piece = piece.strip()
+                piece = re.sub(r"<br\s*/?>", "", piece).strip()
                 if not piece:
                     continue
                 rec = {"n": len(pieces) + 1, "para": para_i, "pian_no": pian_no, "pian": pian_title,
