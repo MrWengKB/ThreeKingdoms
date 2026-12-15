@@ -118,7 +118,9 @@ def clean_page(t):
     t = re.sub(r"<!--.*?-->", "", t, flags=re.S)
     t = re.sub(r"</?(onlyinclude|noinclude|includeonly)>", "", t)
     t = re.sub(r"^:+", "", t, flags=re.M)
-    t = t.replace("__TOC__", "")
+    t = re.sub(r"__[A-Z]+__", "", t)
+    # 卷十九、二十、三十以 {{*s}}…{{*e}} 標記較長的裴注起訖
+    t = t.replace("{{*s}}", "{{*|").replace("{{*e}}", "}}")
     t = unwrap_quotes(t)
     # 去掉 header / footer / 分類等整行模板
     if t.lstrip().startswith("{{header"):

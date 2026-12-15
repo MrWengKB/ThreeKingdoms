@@ -138,11 +138,17 @@ def load():
     vols = []
     for f in sorted((ROOT / "data" / "dated").glob("*.json")):
         vols.append(json.loads(f.read_text()))
-    return eras, tj, vols
+    dated = {v["vol"] for v in vols}
+    raw_vols = [json.loads(f.read_text()) for f in sorted((ROOT / "data" / "sgz").glob("*.json"))
+                if f.stem not in dated]
+    titles = json.loads((ROOT / "data" / "juan_titles.json").read_text())
+    for v in vols + raw_vols:
+        v["title"] = titles[f"{v['juan']:02d}"]
+    return eras, tj, vols, raw_vols
 
 
 def build():
-    eras, tj, vols = load()
+    eras, tj, vols, raw_vols = load()
     by_year = defaultdict(list)
     qianshi, houji = [], []
     pei_all, meta = {}, {}
@@ -219,11 +225,16 @@ def build():
     (ROOT / "years" / "qianshi.html").write_text(page("前史・三國志編年", body, 1))
 
     # ---- 原傳頁 ----
-    for v in vols:
+    for v in raw_vols:
+        meta[v["vol"]] = {k: v[k] for k in ("vol", "book", "book_no", "juan_label", "title")}
+        pei_all.update(v["pei"])
+    for v in vols + raw_vols:
         m = meta[v["vol"]]
+        is_dated = v in vols
         parts = ['<nav class="yearnav"><a href="../index.html">年份索引</a></nav>',
                  f'<h1>{esc(m["title"])} <span class="gz">{esc(m["juan_label"])}</span></h1>',
-                 '<p class="hint">每句後的小字為推定的公元年，點擊可跳到該年頁面。</p><div class="juantext">']
+                 ('<p class="hint">每句後的小字為推定的公元年，點擊可跳到該年頁面。</p>' if is_dated else
+                  '<p class="hint pending">本卷尚未斷年，暫只顯示原文與裴注。</p>') + '<div class="juantext">']
         cur_para, cur_pian = None, None
         multi = len({s["pian"] for s in v["sentences"]}) > 1
         parts.append("<p>")
@@ -235,7 +246,9 @@ def build():
             cur_pian, cur_para = r["pian"], r["para"]
             pid = r["id"]
             y = r.get("公元年")
-            if r.get("歸類") == "評":
+            if not is_dated:
+                tag = ""
+            elif r.get("歸類") == "評":
                 tag = ""
             elif r.get("歸類") == "前史" or (y and y < FIRST):
                 tag = f'<a class="ytag" href="../years/qianshi.html#{pid}">{y or "前史"}</a>'
@@ -245,7 +258,7 @@ def build():
                 tag = '<span class="ytag">?</span>'
             parts.append(f'<span class="js" id="{pid}">{seg_html(r)}{tag}</span>')
         parts.append("</p></div>")
-        body = "\n".join(parts) + pei_json(pei_all, list(v["pei"].keys()))
+        body = "".join(parts) + pei_json(pei_all, list(v["pei"].keys()))
         (ROOT / "juan" / f"{v['vol']}.html").write_text(page(f"{m['title']}・三國志編年", body, 1))
 
     # ---- 首頁 ----
@@ -258,6 +271,7 @@ def build():
                     f'<td>{esc(lab["漢／魏／晉"])}</td><td>{esc(lab["蜀"])}</td><td>{esc(lab["吳"])}</td><td class="n">{n or ""}</td></tr>')
     titles = json.loads((ROOT / "data" / "juan_titles.json").read_text())
     done_juan = {v["juan"]: v["vol"] for v in vols}
+    raw_juan = {v["juan"]: v["vol"] for v in raw_vols}
     groups = []
     for code, name, a, b in (("wei", "魏書", 1, 30), ("shu", "蜀書", 31, 45), ("wu", "吳書", 46, 65)):
         items = []
@@ -265,6 +279,8 @@ def build():
             label = f'<span class="jn">卷{j}</span>{esc(titles[f"{j:02d}"])}'
             if j in done_juan:
                 items.append(f'<li class="done"><a href="juan/{done_juan[j]}.html">{label}</a></li>')
+            elif j in raw_juan:
+                items.append(f'<li class="todo"><a href="juan/{raw_juan[j]}.html">{label}</a></li>')
             else:
                 items.append(f'<li class="todo">{label}</li>')
         n_done = sum(1 for j in range(a, b + 1) if j in done_juan)
@@ -272,7 +288,7 @@ def build():
     body = f"""<h1>年份索引</h1>
 <p class="intro">把陳壽《三國志》正文逐句標注公元年份，按年重排；每年附《資治通鑑》同年原文，裴松之注以「注」字按鈕彈出。年號按年號年換算公元年。</p>
 <div class="juan-menu"><button id="juan-btn" class="juan-btn" aria-expanded="false" aria-controls="juan-pop">已斷年 {len(vols)}/65 卷 ▾</button>
-<div id="juan-pop" class="juan-pop" hidden><p class="hint">點卷名看原傳；灰色為尚未斷年。</p><div class="juan-groups">{"".join(groups)}</div></div>
+<div id="juan-pop" class="juan-pop" hidden><p class="hint">點卷名看原傳。<b>粗體</b>為已斷年，灰色為尚未斷年（只有原文與裴注）。</p><div class="juan-groups">{"".join(groups)}</div></div>
 <a class="qs" href="years/qianshi.html">前史（184 年以前）</a></div>
 <p class="legend">可信度：{conf_badge("明確")} 原文或緊鄰上文有紀年　{conf_badge("推定")} 由相對時間、互見或他書推算　{conf_badge("存疑")} 只能估範圍或記載矛盾</p>
 <table class="years"><thead><tr><th>公元</th><th>干支</th><th>漢／魏／晉</th><th>蜀</th><th>吳</th><th>條目</th></tr></thead>

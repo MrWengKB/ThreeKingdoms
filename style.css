@@ -57,3 +57,5 @@ table.years td.n{text-align:right;color:var(--accent)}
 .juan-pop .jn{display:inline-block;width:3.2em;color:var(--muted);font-size:.75rem}
 .juan-pop li.todo{color:#b9afa3}
 .juan-pop li.done a{font-weight:600}
+.juan-pop li.todo a{color:#9d9184}
+.hint.pending{color:var(--doubt)}
