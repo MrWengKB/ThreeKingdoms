@@ -359,9 +359,11 @@ def merge_pieces(pieces):
 
 # 底本修補：據漢川草廬本 EPUB 核對裴注後的更正。
 # 卷30：「漢」「難」「弁軍彌國」「馬延國」為校勘異文，非裴注；倭人條缺兩條裴注。
+EPUB_FIXES = json.loads((Path(__file__).resolve().parent.parent / "data/source_fixes_epub.json").read_text())
+
 SOURCE_FIXES = {
     12: [
-        ("矣平賊從钱", "牟平賊從钱"),  # 何夔傳：維基底本誤「矣平」，漢川草廬本作「牟平」（東萊郡縣）
+        ("矣平賊", "牟平賊"),  # 何夔傳：維基底本誤「矣平」，漢川草廬本作「牟平」（東萊郡縣）
     ],
     30: [
         ("擅{{*|漢}}漠南", "擅漠南"),
@@ -378,6 +380,12 @@ SOURCE_FIXES = {
 def parse(juan):
     code, bname, bno = book_of(juan)
     raw = (SRC / f"{juan:02d}.wiki").read_text()
+    # 簡體字改回繁體：位置表由 scripts/epub_compare.py 據漢川草廬本生成（等長替換）
+    chars = list(raw)
+    for p, w, e in EPUB_FIXES.get(f"{juan:02d}", []):
+        assert chars[p] == w, (juan, p, w)
+        chars[p] = e
+    raw = "".join(chars)
     for old, new in SOURCE_FIXES.get(juan, []):
         assert old in raw, (juan, old)
         raw = raw.replace(old, new, 1)

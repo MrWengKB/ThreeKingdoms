@@ -40,6 +40,8 @@
 - **《三國志》（含裴注）**：維基文庫《三國志 (維基文庫點校本)》卷 01–65 的 wikitext，繁體、新式標點（用戶指定）。雲端環境連不上維基文庫，是經用戶 Mac 上的內建瀏覽器用 MediaWiki API 取得的。快照存 `sources/dianjiao/NN.wiki`，revid 記在 `sources/dianjiao/REVISIONS.json`。**一律用這份快照，不再重抓**，否則條目 id 會對不上。
   - 裴注為 `{{*|…}}`（可嵌套）；`{{另|正文|異文}}` 取正文；`{{!|罕用字|拆字}}` 取罕用字；`-{…}-` 取繁體；`{{YL|…}}`、`[[…]]` 取顯示文字；`<br>`、`<u>`、`<blockquote>` 剝除（裴注內的 `<br>` 改為換行）。
   - 底本個別錯誤在 `parse_sgz.py` 的 `SOURCE_FIXES` 修補：卷三十剔除四處誤作裴注的校勘文字，補入倭人條兩條漏掉的裴注。
+  - 底本夾雜簡體字（卷十二、十六、二十二、五十二、五十七等尤多）。`scripts/epub_compare.py` 把全書（含裴注）逐字對齊漢川草廬本，凡維基為簡體而 EPUB 為對應繁體的，記入 `data/source_fixes_epub.json`（位置、原字、改字，等長替換），`parse_sgz.py` 讀檔時套用；對不齊的簡體字，若同一對應已由 EPUB 證實、或屬人工確認的純簡體字，也一併轉換。后、干、云、征、于等本身就是正字的不動。共改 14419 字，條目 id、斷年不變。需要 `pip install opencc-python-reimplemented`。
+  - 同一比對中其他一字之差（非簡繁）列在 `sources/epub_diff/NN.tsv`，不自動改。成對反覆出現的（多為異體字，見 `systematic.tsv`）不看；只出現一次的 999 處交用戶過目。
   - 裴注已與漢川草廬本 EPUB（GitHub `Ancient-China-Books/sanguozhi`，`OEBPS/Text/NNN.htm` 的 `span.style7`）比對。卷十九、三十、四十五逐條核對，結果記在各卷 overrides 的 `_裴注核對` 欄。
 - **《資治通鑑》**：GitHub `hsing930/zizhi-tongjian` 的 `raw/juanNNN.wiki`（維基文庫 wikitext，繁體、無胡三省注），卷五十八至八十一（181–288 年），快照存 `sources/tongjian/`。`parse_tongjian.py` 剝除編者小注、頁尾導航模板、分類標記、編者段號。
 - **《後漢書》《晉書》**：GitHub `Ancient-China-Books/houhanshu`、`jinshu` 的 EPUB。`scripts/extract_hhs_jin.py` 抽出正文（去掉李賢注、晉書斠注等注文），存 `sources/hhs_jin/hhs.json`、`jin.json`。用於第二步比對和附錄。
@@ -91,6 +93,7 @@
 | `scripts/s2_match.py <卷>` | 第二步：存疑句與通鑑做四字片段比對 |
 | `scripts/s2_match2.py <卷>` | 第二步：存疑句與《後漢書》《晉書》比對，顯示命中處之前最近的年號紀年 |
 | `scripts/s2_apply.py <卷> data/dating/s2/<卷>.py` | 第二步：把核對結果追加到 overrides（標 `"第二步": true`，只改原為存疑的條目），重跑 date_auto |
+| `scripts/epub_compare.py [NN…]` | 與漢川草廬本逐字比對，生成簡體改繁體的位置表和異文清單 |
 | `scripts/parse_tongjian.py` | 通鑑按公元年切開，輸出 `data/tongjian/years.json` |
 | `scripts/extract_hhs_jin.py` | 抽出《後漢書》《晉書》正文，輸出 `sources/hhs_jin/` |
 | `scripts/fulu.py` | 切出附錄人物本傳，輸出 `data/fulu.json` |
