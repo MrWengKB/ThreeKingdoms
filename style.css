@@ -43,7 +43,7 @@ table.years td.n{text-align:right;color:var(--accent)}
 .juantext{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:1rem 1.2rem;font-size:1.08rem;line-height:2.1}
 .juantext .js:target{background:#f3e2c7}
 .ytag{font-family:ui-monospace,monospace;font-size:.62rem;vertical-align:sub;margin:0 .15rem;color:var(--muted)}
-.ytag.c-sure,.ytag.c-infer,.ytag.c-doubt{background:none}.ytag.c-infer{color:var(--infer)}.ytag.c-doubt{color:var(--doubt)}
+.ytag.c-sure,.ytag.c-infer,.ytag.c-doubt{background:none}.ytag.c-sure{color:var(--sure)}.ytag.c-infer{color:var(--infer)}.ytag.c-doubt{color:var(--doubt)}
 .hint{font-size:.85rem;color:var(--muted)}
 @media (max-width:600px){h1{font-size:1.4rem}table.years{font-size:.8rem}table.years td:nth-child(2),table.years th:nth-child(2){display:none}}
 .juan-menu{position:relative;display:flex;gap:1rem;align-items:center;margin:.6rem 0}

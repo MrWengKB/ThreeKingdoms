@@ -116,7 +116,12 @@ def pei_json(pei, ids):
 
 def conf_badge(c):
     cls = {"明確": "c-sure", "推定": "c-infer", "存疑": "c-doubt"}.get(c, "c-none")
-    return f'<span class="conf {cls}">{esc(c or "—")}</span>'
+    return f'<span class="conf {cls}" title="繫年可信度：{esc(c or "—")}">{esc(c or "—")}</span>'
+
+
+def legend():
+    return (f'<p class="legend">繫年可信度：{conf_badge("明確")} 原文或緊鄰上文有紀年　{conf_badge("推定")} 由相對時間、互見或他書推算'
+            f'　{conf_badge("存疑")} 只能估範圍或記載矛盾</p>')
 
 
 def sentence_li(r, vol_meta, depth):
@@ -184,6 +189,7 @@ def build():
         era_html = "".join(f'<div><dt>{k}</dt><dd>{esc(v)}</dd></div>' for k, v in labels.items())
         parts = [nav, f'<h1>{y} 年 <span class="gz">{ganzhi(y)}</span></h1>', f'<dl class="eras">{era_html}</dl>']
         parts.append('<section class="sgz"><h2>三國志</h2>')
+        parts.append(legend())
         parts.append('<label class="toggle"><input type="checkbox" id="show-basis" checked> 顯示斷年依據</label>')
         if rows:
             cur = None
@@ -211,6 +217,7 @@ def build():
     qs = sorted(qianshi, key=lambda r: (r["公元年"] is None, r["公元年"] or 0, r["_vol"], r["_order"]))
     parts = ['<nav class="yearnav"><a href="../index.html">年份索引</a><a href="184.html">184 →</a></nav>',
              "<h1>前史 <span class=\"gz\">184 年以前</span></h1>",
+             legend(),
              '<label class="toggle"><input type="checkbox" id="show-basis" checked> 顯示斷年依據</label>']
     cur = "init"
     parts.append('<ol class="sents">')
@@ -233,7 +240,7 @@ def build():
         is_dated = v in vols
         parts = ['<nav class="yearnav"><a href="../index.html">年份索引</a></nav>',
                  f'<h1>{esc(m["title"])} <span class="gz">{esc(m["juan_label"])}</span></h1>',
-                 ('<p class="hint">每句後的小字為推定的公元年，點擊可跳到該年頁面。</p>' if is_dated else
+                 ('<p class="hint">每條後的小字為推定的公元年，點擊可跳到該年頁面；顏色表示繫年可信度（綠：明確，橙：推定，紅：存疑）。</p>' if is_dated else
                   '<p class="hint pending">本卷尚未斷年，暫只顯示原文與裴注。</p>') + '<div class="juantext">']
         cur_para, cur_pian = None, None
         multi = len({s["pian"] for s in v["sentences"]}) > 1
@@ -290,7 +297,7 @@ def build():
 <div class="juan-menu"><button id="juan-btn" class="juan-btn" aria-expanded="false" aria-controls="juan-pop">已斷年 {len(vols)}/65 卷 ▾</button>
 <div id="juan-pop" class="juan-pop" hidden><p class="hint">點卷名看原傳。<b>粗體</b>為已斷年，灰色為尚未斷年（只有原文與裴注）。</p><div class="juan-groups">{"".join(groups)}</div></div>
 <a class="qs" href="years/qianshi.html">前史（184 年以前）</a></div>
-<p class="legend">可信度：{conf_badge("明確")} 原文或緊鄰上文有紀年　{conf_badge("推定")} 由相對時間、互見或他書推算　{conf_badge("存疑")} 只能估範圍或記載矛盾</p>
+{legend()}
 <table class="years"><thead><tr><th>公元</th><th>干支</th><th>漢／魏／晉</th><th>蜀</th><th>吳</th><th>條目</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>"""
     (ROOT / "index.html").write_text(page("三國志編年", body, 0))
