@@ -235,8 +235,18 @@ def has_speech(t):
     return "「" in t
 
 
+def ends_sentence(t):
+    t = t.rstrip()
+    if t.endswith("："):
+        return True  # 由規則 2 處理
+    while t and t[-1] in CLOSE_Q:
+        t = t[:-1]
+    return bool(t) and t[-1] in ENDS
+
+
 def merge_pieces(pieces):
     """把切開的小句合併成條目：
+    0. 同一段內，前一片不以句號、歎號、問號（或其後的引號）結尾 → 句子未完，與下一片合併；裴注按鈕留在句中原位；
     1. 引號未收（話還沒說完，常因裴注插在中間而切開）→ 與下一片合併；
     2. 以「曰：」「：」結尾（引出話語或文書）→ 與下一片合併；若在段末，下一段起整段併入，直到遇到以紀年、月份開頭的段落；
     3. {{quote}} 文書塊內的各片合成一條；
@@ -254,7 +264,9 @@ def merge_pieces(pieces):
                 break
             join = False
             date_b = bool(DATE_START.match(b["text"]))
-            if a["depth"] > 0:
+            if b["para"] == a["para"] and not ends_sentence(a["text"]):
+                join = True  # 句子未完（多因裴注插在句中而切開）
+            elif a["depth"] > 0:
                 join = True
             elif a["blk"] and b["blk"] == a["blk"]:
                 join = True
