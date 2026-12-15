@@ -37,7 +37,7 @@ SPEC=[
 BIO=re.compile(r'^(?:[一-鿿]{1,4}字[一-鿿]{1,3}[，。、]|[一-鿿]{2,6}(?:皇后|貴人)(?:諱|[一-鿿]氏)|[一-鿿]{2,4}妻者|論曰|贊曰|史臣曰)')
 def cut(code,fn,start):
     d=next(x for x in B[code] if x['file']==fn)
-    lines=d['text'].split('\n'); title=d['title'].split('-')[-1]
+    lines=d['text'].split('\n'); title=lines[0] if lines[0].startswith('卷') else d['title'].split('-')[-1]
     if start is None:
         body=[l for l in lines[2:] if not l.startswith(('論曰','贊曰'))]
         return title,body
