@@ -129,6 +129,7 @@ def clean_page(t):
     t = re.sub(r"\{\{(footer|西晉作品|PD-old[^}]*)\}\}", "", t)
     t = re.sub(r"\[\[(?:category|分類|分类):[^\]]*\]\]", "", t, flags=re.I)
     t = re.sub(r"\[\[Category:[^\]]*\]\]", "", t)
+    t = re.sub(r"^(=+[^=\n].*?=+)[ \t]*$", r"\n\1\n", t, flags=re.M)  # 標題獨立成段
     return t.strip()
 
 
@@ -276,6 +277,8 @@ def merge_pieces(pieces):
                     colon_block = True
             elif b["blk"] and a["text"].endswith(("曰：", "：", "曰")):
                 join = True
+            elif colon_block and a["blk"] and not b["blk"]:
+                join = False  # 「曰：」後的 {{quote}} 文書塊已完，不再往下吞
             elif colon_block and b["para"] != a["para"] and not date_b:
                 join = True
             elif colon_block and b["para"] == a["para"]:
@@ -335,7 +338,7 @@ def parse(juan):
             if h.startswith("評"):
                 in_ping = True
             elif level == 2:
-                if sentences:
+                if pieces:
                     pian_no += 1
                 pian_title = h
         para = "\n".join(lines).strip()
