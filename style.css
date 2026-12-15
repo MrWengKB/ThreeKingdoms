@@ -46,3 +46,14 @@ table.years td.n{text-align:right;color:var(--accent)}
 .ytag.c-sure,.ytag.c-infer,.ytag.c-doubt{background:none}.ytag.c-infer{color:var(--infer)}.ytag.c-doubt{color:var(--doubt)}
 .hint{font-size:.85rem;color:var(--muted)}
 @media (max-width:600px){h1{font-size:1.4rem}table.years{font-size:.8rem}table.years td:nth-child(2),table.years th:nth-child(2){display:none}}
+.juan-menu{position:relative;display:flex;gap:1rem;align-items:center;margin:.6rem 0}
+.juan-btn{font:inherit;padding:.3rem .8rem;border:1px solid var(--accent);border-radius:5px;background:var(--paper);color:var(--accent);cursor:pointer}
+.juan-btn[aria-expanded="true"],.juan-btn:hover{background:var(--accent);color:#fff}
+.juan-pop{position:absolute;top:2.4rem;left:0;z-index:20;width:min(760px,94vw);max-height:70vh;overflow:auto;background:var(--paper);border:1px solid var(--accent);border-radius:6px;box-shadow:0 6px 24px rgba(0,0,0,.18);padding:.6rem 1rem}
+.juan-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.4rem 1.2rem}
+.juan-pop h3{font-size:1rem;color:var(--accent);margin:.3rem 0;border-bottom:1px solid var(--line)}
+.juan-pop .cnt{font-size:.75rem;color:var(--muted);margin-left:.5rem;font-weight:400}
+.juan-pop ol{list-style:none;padding:0;margin:0;font-size:.88rem;line-height:1.7}
+.juan-pop .jn{display:inline-block;width:3.2em;color:var(--muted);font-size:.75rem}
+.juan-pop li.todo{color:#b9afa3}
+.juan-pop li.done a{font-weight:600}

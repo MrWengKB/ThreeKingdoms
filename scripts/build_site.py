@@ -256,10 +256,24 @@ def build():
         cls = ' class="has"' if n else ""
         rows.append(f'<tr{cls}><td><a href="years/{y}.html">{y}</a></td><td>{ganzhi(y)}</td>'
                     f'<td>{esc(lab["漢／魏／晉"])}</td><td>{esc(lab["蜀"])}</td><td>{esc(lab["吳"])}</td><td class="n">{n or ""}</td></tr>')
-    done = "、".join(f'<a href="juan/{v["vol"]}.html">{esc(meta[v["vol"]]["title"])}</a>' for v in vols)
+    titles = json.loads((ROOT / "data" / "juan_titles.json").read_text())
+    done_juan = {v["juan"]: v["vol"] for v in vols}
+    groups = []
+    for code, name, a, b in (("wei", "魏書", 1, 30), ("shu", "蜀書", 31, 45), ("wu", "吳書", 46, 65)):
+        items = []
+        for j in range(a, b + 1):
+            label = f'<span class="jn">卷{j}</span>{esc(titles[f"{j:02d}"])}'
+            if j in done_juan:
+                items.append(f'<li class="done"><a href="juan/{done_juan[j]}.html">{label}</a></li>')
+            else:
+                items.append(f'<li class="todo">{label}</li>')
+        n_done = sum(1 for j in range(a, b + 1) if j in done_juan)
+        groups.append(f'<section><h3>{name}<span class="cnt">{n_done}/{b - a + 1}</span></h3><ol>{"".join(items)}</ol></section>')
     body = f"""<h1>年份索引</h1>
 <p class="intro">把陳壽《三國志》正文逐句標注公元年份，按年重排；每年附《資治通鑑》同年原文，裴松之注以「注」字按鈕彈出。年號按年號年換算公元年。</p>
-<p class="intro">已斷年：{done}（試點）。<a href="years/qianshi.html">前史（184 年以前）</a>　<a href="years/208.html">試點頁：208 年</a></p>
+<div class="juan-menu"><button id="juan-btn" class="juan-btn" aria-expanded="false" aria-controls="juan-pop">已斷年 {len(vols)}/65 卷 ▾</button>
+<div id="juan-pop" class="juan-pop" hidden><p class="hint">點卷名看原傳；灰色為尚未斷年。</p><div class="juan-groups">{"".join(groups)}</div></div>
+<a class="qs" href="years/qianshi.html">前史（184 年以前）</a></div>
 <p class="legend">可信度：{conf_badge("明確")} 原文或緊鄰上文有紀年　{conf_badge("推定")} 由相對時間、互見或他書推算　{conf_badge("存疑")} 只能估範圍或記載矛盾</p>
 <table class="years"><thead><tr><th>公元</th><th>干支</th><th>漢／魏／晉</th><th>蜀</th><th>吳</th><th>條目</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>"""

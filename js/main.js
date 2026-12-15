@@ -46,3 +46,12 @@
     apply();
   }
 })();
+(function () {
+  var btn = document.getElementById('juan-btn');
+  var pop = document.getElementById('juan-pop');
+  if (!btn || !pop) return;
+  function set(open) { pop.hidden = !open; btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+  btn.addEventListener('click', function (e) { e.stopPropagation(); set(pop.hidden); });
+  document.addEventListener('click', function (e) { if (!pop.hidden && !e.target.closest('#juan-pop')) set(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
+})();
