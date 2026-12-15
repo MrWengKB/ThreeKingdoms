@@ -31,6 +31,7 @@ def strip(t):
     t = re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", t)
     t = re.sub(r"-\{([^}]*)\}-", r"\1", t)
     t = t.replace("'''", "")
+    t = t.replace("*[月忍]*", "䏰")  # 底本拼字：朐䏰
     return t.strip()
 
 
@@ -56,6 +57,12 @@ def main():
     for n in range(58, 82):
         t = (SRC / f"juan{n:03d}.wiki").read_text()
         t = t.split("==校改記==")[0]
+        # 剝除頁尾導航模板（可跨多行）、分類與作品標籤
+        t = re.sub(r"\{\{\s*footer.*?\n\}\}", "", t, flags=re.S | re.I)
+        t = re.sub(r"\[\[\s*category\s*:[^\]]*\]\]", "", t, flags=re.I)
+        t = re.sub(r"^\{\{[^{}\n]*作品\}\}\s*$", "", t, flags=re.M)
+        # 維基文庫編者加的段號，如 '''12'''
+        t = re.sub(r"^'{3}\d+'{3}[\s　]*", "", t, flags=re.M)
         cur = None
         for block in re.split(r"\n\s*\n", t):
             block = block.strip()
