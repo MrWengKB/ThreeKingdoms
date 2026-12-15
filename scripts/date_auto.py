@@ -39,7 +39,7 @@ def load_eras():
 
 def era_year(eras, name, n, prefer=("漢", "魏")):
     cands = [e for e in eras if e["name"] == name]
-    cands.sort(key=lambda e: (e["dynasty"] not in prefer))
+    cands.sort(key=lambda e: prefer.index(e["dynasty"]) if e["dynasty"] in prefer else 99)
     if not cands:
         return None
     e = cands[0]
@@ -55,6 +55,14 @@ DAY_RE = re.compile(r"(?:^|月|，)(" + "|".join(GANZHI) + r")(?:朔|晦)?[，�
 
 def auto(vol):
     eras = load_eras()
+    own = {"wei": "魏", "shu": "蜀", "wu": "吳"}[re.match(r"[a-z]+", vol).group(0)]
+    base_prefer = (own, "漢", "魏", "蜀", "吳", "晉")
+
+    def ey(name, n, t=None, pos=None):
+        pref = base_prefer
+        if t is not None and pos and t[pos - 1] in "漢魏蜀吳晉":
+            pref = (t[pos - 1],) + base_prefer
+        return era_year(eras, name, n, prefer=pref)
     era_names = sorted({e["name"] for e in eras}, key=len, reverse=True)
     ERA_RE = re.compile("(" + "|".join(era_names) + ")" + NUM + "年")
     BARE_RE = re.compile(r"^(?:是歲|其)?" + NUM + r"年(?:春|夏|秋|冬|正月|[一二三四五六七八九十]+月|，)")
@@ -62,9 +70,20 @@ def auto(vol):
     d = json.loads((ROOT / "data" / "sgz" / f"{vol}.json").read_text())
     cur_era, cur_year, cur_month, cur_leap, cur_season = None, None, None, False, None
     basis_year = None
+    cur_pref = None
     out = []
+    ov_path = ROOT / "data" / "dating" / f"{vol}_overrides.json"
+    ov = json.loads(ov_path.read_text()) if ov_path.exists() else {"rules": []}
+    seeds = ov.get("seeds", {})
     for s in d["sentences"]:
         t = s["text"]
+        sd = seeds.get(s["id"][-4:])
+        if sd:
+            # 人工指定主線年號（列傳開頭常無年號，後文只寫「N年」）
+            cur_era, cur_pref = sd[0], sd[2] if len(sd) > 2 else None
+            cur_year = era_year(eras, cur_era, sd[1], prefer=((cur_pref,) if cur_pref else ()) + base_prefer)
+            cur_month, cur_leap, cur_season = None, False, None
+            basis_year = f"本句（主線年號{cur_era}，{sd[1]}年）"
         if s.get("ping"):
             rec = {k: s[k] for k in ("id", "para", "pian", "text", "segs", "pei")}
             rec.update({"原文紀年": "", "公元年": None, "季": "", "月": None, "閏": False, "日": "",
@@ -81,21 +100,22 @@ def auto(vol):
         if flash:
             # 追敘：本句用所記年份，不改變主線紀年
             rec["原文紀年"] = m.group(0)
-            rec["公元年"] = era_year(eras, m.group(1), cn2int(m.group(2)))
+            rec["公元年"] = ey(m.group(1), cn2int(m.group(2)), t, m.start())
             rec["可信度"] = "明確"
             rec["依據"] = f"追敘，本句「{m.group(0)}」"
             out.append(rec)
             continue
         if m and (t.index(m.group(0)) < 12 or "改" in t):
             cur_era = m.group(1)
-            cur_year = era_year(eras, cur_era, cn2int(m.group(2)))
+            cur_year = ey(cur_era, cn2int(m.group(2)), t, m.start())
+            cur_pref = t[m.start() - 1] if m.start() and t[m.start() - 1] in "漢魏蜀吳晉" else None
             cur_month, cur_leap, cur_season = None, False, None
             rec["原文紀年"] = m.group(0)
             basis_year = f"本句「{m.group(0)}」"
             rec["可信度"] = "明確"
         elif bm and cur_era:
             n = cn2int(bm.group(1))
-            cur_year = era_year(eras, cur_era, n)
+            cur_year = era_year(eras, cur_era, n, prefer=((cur_pref,) if cur_pref else ()) + base_prefer)
             cur_month, cur_leap, cur_season = None, False, None
             label = bm.group(1) + "年"
             rec["原文紀年"] = label
@@ -130,10 +150,7 @@ def auto(vol):
             rec["依據"] = basis_year if rec["原文紀年"] or t.startswith("明年") else "承上文" + basis_year.replace("本句", "").replace("（承上文年號", "（年號")
         out.append(rec)
 
-    ov_path = ROOT / "data" / "dating" / f"{vol}_overrides.json"
-    if ov_path.exists():
-        ov = json.loads(ov_path.read_text())
-        apply_overrides(out, ov)
+    apply_overrides(out, ov)
     return d, out
 
 

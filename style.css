@@ -68,3 +68,5 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;background:#ecdcc0 url
 header.site{background:rgba(255,253,248,.88);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 main{background:rgba(255,252,245,.8);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border-radius:0 0 10px 10px;margin-top:0}
 footer.site{background:rgba(255,252,245,.8);border-radius:10px;margin-top:1rem;margin-bottom:1rem}
+figure.hero{padding-top:1.4rem}figure.hero .subtitle{margin:.6rem 0 .1rem;font-size:1.05rem;letter-spacing:.15em;color:var(--ink)}
+main{border-radius:10px;margin-top:1rem}
