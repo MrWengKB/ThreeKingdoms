@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>檢索・三國志編年</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho&text=%E6%9B%B0&display=swap">
+<link rel="stylesheet" href="style.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-LVJJ4GY9FC"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-LVJJ4GY9FC');</script>
+<script src="js/fold.js" defer></script><script src="js/search.js" defer></script>
+</head>
+<body>
+<header class="site"><a class="brand img" href="index.html"><img src="images/title-small.png" alt="三國志編年" width="220" height="34"></a><span class="tag">陳壽《三國志》逐句繫年・附《資治通鑑》對照</span><a class="srch" href="search.html">檢索</a></header>
+<main>
+<nav class="yearnav"><a href="index.html">年份索引</a><a href="fanli.html">凡例</a><span></span></nav>
+<h1>檢索</h1>
+<form id="sform" class="sform" role="search" onsubmit="return false">
+<div class="smodes" role="radiogroup" aria-label="檢索範圍">
+<label><input type="radio" name="scope" value="text" checked> 原文<small>三國志正文與裴注，點結果到原傳頁</small></label>
+<label><input type="radio" name="scope" value="year"> 年表<small>各年頁的條目，含傳主與斷年依據</small></label>
+</div>
+<input id="sq" class="sq" type="search" inputmode="search" enterkeyhint="search" placeholder="輸入關鍵字，如：赤壁、諸葛亮 司馬懿" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="檢索關鍵字">
+</form>
+<p class="shint">輸入簡體或繁體皆可（亦略去常見異體字之別，如「劍／劒」「嘗／甞」）；多個詞以空格分隔，須同時出現於同一條。</p>
+<p id="sstat" class="sstat" aria-live="polite"></p>
+<ol id="sres" class="sres"></ol>
+<p><button id="smore" class="smore" hidden>顯示更多</button></p>
+<noscript><p>檢索需要啟用 JavaScript。</p></noscript>
+</main>
+<footer class="site"><a href="search.html">檢索</a>・<a href="fanli.html">凡例</a>・題字集漢隸：三（乙瑛碑）・國（華山廟碑）・志（曹全碑）・編（婁機《漢隸字源》）・年（乙瑛碑）。<br>底本：維基文庫《三國志》（維基文庫點校本）、《資治通鑑》。斷年由 Claude 推定，經人工抽查，或有錯誤。</footer>
+<div id="pei-pop" class="pei-pop" role="dialog" aria-modal="false" hidden><button class="close" aria-label="關閉">×</button><div class="pei-src"></div><div class="pei-body"></div></div>
+<script src="js/main.js"></script>
+</body>
+</html>

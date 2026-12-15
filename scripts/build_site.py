@@ -102,7 +102,7 @@ def page(title, body, depth, extra_head="", hero=False):
     pre = "../" * depth
     TAG = '<span class="tag">陳壽《三國志》逐句繫年・附《資治通鑑》對照</span>'
     header = ("" if hero else
-              f'<header class="site"><a class="brand img" href="{pre}index.html"><img src="{pre}images/title-small.png" alt="三國志編年" width="220" height="34"></a>{TAG}</header>')
+              f'<header class="site"><a class="brand img" href="{pre}index.html"><img src="{pre}images/title-small.png" alt="三國志編年" width="220" height="34"></a>{TAG}<a class="srch" href="{pre}search.html">檢索</a></header>')
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
@@ -121,7 +121,7 @@ def page(title, body, depth, extra_head="", hero=False):
 <main>
 {body}
 </main>
-<footer class="site"><a href="{pre}fanli.html">凡例</a>・{CAPTION}。<br>底本：維基文庫《三國志》（維基文庫點校本）、《資治通鑑》。斷年由 Claude 推定，經人工抽查，或有錯誤。</footer>
+<footer class="site"><a href="{pre}search.html">檢索</a>・<a href="{pre}fanli.html">凡例</a>・{CAPTION}。<br>底本：維基文庫《三國志》（維基文庫點校本）、《資治通鑑》。斷年由 Claude 推定，經人工抽查，或有錯誤。</footer>
 <div id="pei-pop" class="pei-pop" role="dialog" aria-modal="false" hidden><button class="close" aria-label="關閉">×</button><div class="pei-src"></div><div class="pei-body"></div></div>
 <script src="{pre}js/main.js"></script>
 </body>
@@ -210,6 +210,65 @@ def load():
     for v in vols + raw_vols:
         v["title"] = titles[f"{v['juan']:02d}"]
     return eras, tj, vols, raw_vols
+
+
+def year_code(r):
+    """檢索索引中的年份：整數＝年份頁；'q' 前史；'h' 後記；0 不繫年（評）。"""
+    y = r.get("公元年")
+    cat = r.get("歸類")
+    if cat == "評":
+        return 0
+    if cat == "前史" or (y is not None and y < FIRST):
+        return "q"
+    if y is not None and y > LAST:
+        return "h"
+    return y if y is not None else 0
+
+
+def build_search(vols, raw_vols, meta, pei_all):
+    """預先建好檢索索引：js/idx/<卷>.json（逐卷）、js/idx/manifest.json、js/fold.js（簡繁異體摺疊表）。
+    索引存原文，不做摺疊；摺疊（簡繁、異體）由瀏覽器對索引與查詢用同一張表即時做，位置一一對應。"""
+    out = ROOT / "js" / "idx"
+    out.mkdir(parents=True, exist_ok=True)
+    for f in out.glob("*.json"):
+        f.unlink()
+    manifest = []
+    for v in vols + raw_vols:
+        m = meta[v["vol"]]
+        pians = []
+        ents = []
+        for r in v["sentences"]:
+            if r["pian"] not in pians:
+                pians.append(r["pian"])
+            pei = "\n".join(pei_all[p]["text"] for p in r["pei"] if p in pei_all)
+            ents.append([r["id"], year_code(r) if "公元年" in r or "歸類" in r else None,
+                         r["text"], pei, r.get("傳主") or "", pians.index(r["pian"]), r.get("依據") or ""])
+        data = {"vol": v["vol"], "label": f'{m["book"]}{cn_ord(m["book_no"])}', "title": m["title"], "pians": pians, "e": ents}
+        (out / f'{v["vol"]}.json').write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+        manifest.append(v["vol"])
+    (out / "manifest.json").write_text(json.dumps(manifest))
+    fold_path = ROOT / "data" / "fold_map.json"
+    fold = json.loads(fold_path.read_text()) if fold_path.exists() else {}
+    (ROOT / "js" / "fold.js").write_text("window.FOLD=" + json.dumps(fold, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + ";\n")
+
+    mode_tip = "輸入簡體或繁體皆可（亦略去常見異體字之別，如「劍／劒」「嘗／甞」）；多個詞以空格分隔，須同時出現於同一條。"
+    body = f"""<nav class="yearnav"><a href="index.html">年份索引</a><a href="fanli.html">凡例</a><span></span></nav>
+<h1>檢索</h1>
+<form id="sform" class="sform" role="search" onsubmit="return false">
+<div class="smodes" role="radiogroup" aria-label="檢索範圍">
+<label><input type="radio" name="scope" value="text" checked> 原文<small>三國志正文與裴注，點結果到原傳頁</small></label>
+<label><input type="radio" name="scope" value="year"> 年表<small>各年頁的條目，含傳主與斷年依據</small></label>
+</div>
+<input id="sq" class="sq" type="search" inputmode="search" enterkeyhint="search" placeholder="輸入關鍵字，如：赤壁、諸葛亮 司馬懿" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="檢索關鍵字">
+</form>
+<p class="shint">{mode_tip}</p>
+<p id="sstat" class="sstat" aria-live="polite"></p>
+<ol id="sres" class="sres"></ol>
+<p><button id="smore" class="smore" hidden>顯示更多</button></p>
+<noscript><p>檢索需要啟用 JavaScript。</p></noscript>"""
+    (ROOT / "search.html").write_text(page("檢索・三國志編年", body, 0,
+        extra_head='<script src="js/fold.js" defer></script><script src="js/search.js" defer></script>'))
+    return sum(f.stat().st_size for f in out.glob("*.json"))
 
 
 def build():
@@ -352,6 +411,10 @@ def build():
         body = "".join(parts) + pei_json(pei_all, list(v["pei"].keys()))
         (ROOT / "juan" / f"{v['vol']}.html").write_text(page(f"{m['title']}・三國志編年", body, 1))
 
+    # ---- 檢索 ----
+    idx_bytes = build_search(vols, raw_vols, meta, pei_all)
+    print("檢索索引", idx_bytes, "bytes")
+
     # ---- 首頁 ----
     rows = []
     for y in range(FIRST, LAST + 1):
@@ -384,7 +447,7 @@ def build():
 <p class="intro">把陳壽《三國志》正文逐句標注公元年份，按年重排；每年附《資治通鑑》同年原文，裴松之注以「注」字按鈕彈出。年號按年號年換算公元年。</p>
 <div class="juan-menu"><button id="juan-btn" class="juan-btn" aria-expanded="false" aria-controls="juan-pop">《三國志》原文 ▾</button>
 <div id="juan-pop" class="juan-pop" hidden><p class="hint">點卷名看原傳。內文句末數字為公元年份。「注」字按鈕彈出裴註。</p><div class="juan-groups">{"".join(groups)}</div></div>
-<a class="qs" href="years/qianshi.html">前史（184 年以前）</a><a class="qs" href="years/houji.html">後記（280 年以後）</a><a class="qs" href="fanli.html">凡例</a>{fulu_link}</div>
+<a class="qs" href="years/qianshi.html">前史（184 年以前）</a><a class="qs" href="years/houji.html">後記（280 年以後）</a><a class="qs" href="fanli.html">凡例</a><a class="qs" href="search.html">檢索</a>{fulu_link}</div>
 {legend()}
 <table class="years"><thead><tr><th>公元</th><th>干支</th><th>漢／魏／晉</th><th>蜀</th><th>吳</th><th>條目</th></tr></thead>
 <tbody>{''.join(rows)}</tbody></table>"""

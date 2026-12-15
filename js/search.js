@@ -1,0 +1,138 @@
+// 檢索：原文（三國志正文與裴注）／年表（各年頁條目）。
+// 索引存原文；簡繁與異體摺疊（window.FOLD，一字對一字）對索引與查詢用同一張表，位置不變，故可用原文位置截取上下文與高亮。
+(function () {
+  var FOLD = window.FOLD || {};
+  var PAGE = 100, CTX = 28;
+  var $ = function (id) { return document.getElementById(id); };
+  var inp = $('sq'), stat = $('sstat'), list = $('sres'), more = $('smore'), form = $('sform');
+  var vols = [], loaded = false, loading = false, shown = 0, hits = [], terms = [], scope = 'text', timer = 0, composing = false;
+
+  function fold(s) {
+    var o = '';
+    for (var ch of s) { o += FOLD[ch] || ch.toLowerCase(); }   // for-of 逐碼點；摺疊後仍一字對一字
+    return o;
+  }
+  // 摺疊前後長度一致的前提：非 BMP 字在 JS 字串中佔 2 個單位，FOLD 值皆 BMP 單字，故僅在源字為 BMP 時成立；
+  // 非 BMP 罕用字不在表中，原樣保留，亦不改變長度。
+  function esc(s) { return s.replace(/[&<>]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]; }); }
+
+  function load() {
+    if (loaded || loading) return;
+    loading = true;
+    stat.textContent = '載入索引中…';
+    fetch('js/idx/manifest.json').then(function (r) { return r.json(); }).then(function (m) {
+      var done = 0;
+      return Promise.all(m.map(function (v, i) {
+        return fetch('js/idx/' + v + '.json').then(function (r) { return r.json(); }).then(function (d) {
+          d.e.forEach(function (e) { e.f0 = fold(e[2]); e.f1 = fold(e[3]); e.f2 = fold(e[4] + '\n' + e[6]); });
+          vols[i] = d; done++; stat.textContent = '載入索引中… ' + done + '/' + m.length;
+        });
+      }));
+    }).then(function () { loaded = true; loading = false; run(); })
+      .catch(function () { loading = false; stat.textContent = '索引載入失敗，請重新整理頁面。'; });
+  }
+
+  function yearLabel(y) { return y === 'q' ? '前史' : y === 'h' ? '後記' : y ? y + ' 年' : ''; }
+  function yearHref(y) { return y === 'q' ? 'years/qianshi.html' : y === 'h' ? 'years/houji.html' : 'years/' + y + '.html'; }
+
+  function search() {
+    var out = [];
+    var byYear = scope === 'year';
+    vols.forEach(function (v, vi) {
+      v.e.forEach(function (e, ei) {
+        if (byYear && !e[1]) return;
+        var hay = byYear ? [e.f0, e.f2] : [e.f0, e.f1];
+        var ok = terms.every(function (t) { return hay[0].indexOf(t) >= 0 || hay[1].indexOf(t) >= 0; });
+        if (ok) out.push([vi, ei]);
+      });
+    });
+    if (byYear) {
+      var key = function (y) { return y === 'q' ? 0 : y === 'h' ? 999 : y; };
+      out = out.map(function (h, i) { return [h, i]; })
+        .sort(function (a, b) { return key(vols[a[0][0]].e[a[0][1]][1]) - key(vols[b[0][0]].e[b[0][1]][1]) || a[1] - b[1]; })
+        .map(function (x) { return x[0]; });
+    }
+    return out;
+  }
+
+  // 在 raw（原文）中以 folded 位置找首個命中，截取上下文並高亮所有詞
+  function snippet(raw, f) {
+    var pos = -1;
+    terms.forEach(function (t) { var i = f.indexOf(t); if (i >= 0 && (pos < 0 || i < pos)) pos = i; });
+    if (pos < 0) return null;
+    var a = Math.max(0, pos - CTX), b = Math.min(raw.length, pos + 80);
+    if (a > 0 && /[\uDC00-\uDFFF]/.test(raw.charAt(a))) a--;
+    var marks = [];
+    terms.forEach(function (t) {
+      var i = f.indexOf(t, a);
+      while (i >= 0 && i < b) { marks.push([i, i + t.length]); i = f.indexOf(t, i + t.length); }
+    });
+    marks.sort(function (x, y) { return x[0] - y[0]; });
+    var html = '', cur = a;
+    marks.forEach(function (m) {
+      if (m[0] < cur) { if (m[1] > cur) { html += '<mark>' + esc(raw.slice(cur, m[1])) + '</mark>'; cur = m[1]; } return; }
+      html += esc(raw.slice(cur, m[0])) + '<mark>' + esc(raw.slice(m[0], m[1])) + '</mark>'; cur = m[1];
+    });
+    html += esc(raw.slice(cur, b));
+    return (a > 0 ? '…' : '') + html + (b < raw.length ? '…' : '');
+  }
+
+  function render(from) {
+    var frag = document.createDocumentFragment();
+    var end = Math.min(hits.length, from + PAGE);
+    for (var k = from; k < end; k++) {
+      var vi = hits[k][0], v = vols[vi], e = v.e[hits[k][1]], li = document.createElement('li');
+      var inText = terms.some(function (t) { return e.f0.indexOf(t) >= 0; });
+      var s, zhu = '';
+      if (scope === 'year') {
+        s = (inText ? snippet(e[2], e.f0) : null);
+        if (!s) { var inWho = terms.some(function (t) { return fold(e[4]).indexOf(t) >= 0; }); s = esc(e[2].slice(0, 70)) + (e[2].length > 70 ? '…' : '') + '<br><small>依據：' + (snippet(e[6], fold(e[6])) || esc(e[6])) + '</small>'; }
+      } else {
+        s = inText ? snippet(e[2], e.f0) : null;
+        if (!s) { s = snippet(e[3], e.f1); zhu = '<span class="zhu">注</span>'; }
+      }
+      var href, meta;
+      if (scope === 'year') {
+        href = yearHref(e[1]) + '#' + e[0];
+        meta = '<span>' + yearLabel(e[1]) + '</span>' + (e[4] ? '<span>' + esc(e[4]) + '</span>' : '') + '<span class="pz">' + esc(v.label + '・' + v.pians[e[5]]) + '</span>';
+      } else {
+        href = 'juan/' + v.vol + '.html#' + e[0];
+        meta = '<span>' + esc(v.label + '・' + v.pians[e[5]]) + '</span>' + (e[1] ? '<span class="pz">' + yearLabel(e[1]) + '</span>' : '');
+      }
+      li.innerHTML = '<a href="' + href + '"><div class="rm">' + meta + '</div><div class="rs">' + zhu + (s || '') + '</div></a>';
+      frag.appendChild(li);
+    }
+    list.appendChild(frag);
+    shown = end;
+    more.hidden = shown >= hits.length;
+    more.textContent = '顯示更多（尚餘 ' + (hits.length - shown) + ' 條）';
+  }
+
+  function run() {
+    var q = inp.value.trim();
+    scope = form.elements.scope.value;
+    try { history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) + '&m=' + scope : location.pathname); } catch (e) {}
+    list.innerHTML = ''; more.hidden = true; shown = 0; hits = [];
+    terms = fold(q).split(/\s+/).filter(Boolean);
+    if (!terms.length) { stat.textContent = loaded ? '' : ''; return; }
+    if (!loaded) { load(); return; }
+    var t0 = performance.now();
+    hits = search();
+    stat.textContent = hits.length ? '共 ' + hits.length + ' 條' + (hits.length > PAGE ? '，先顯示前 ' + PAGE + ' 條' : '') : '沒有找到相符的內容。';
+    render(0);
+  }
+
+  function schedule() { clearTimeout(timer); timer = setTimeout(function () { if (!composing) run(); }, 150); }
+  inp.addEventListener('input', schedule);
+  inp.addEventListener('focus', load);
+  inp.addEventListener('compositionstart', function () { composing = true; });
+  inp.addEventListener('compositionend', function () { composing = false; schedule(); });
+  form.addEventListener('change', run);
+  more.addEventListener('click', function () { render(shown); });
+
+  var qs = new URLSearchParams(location.search);
+  if (qs.get('m') === 'year') form.elements.scope.value = 'year';
+  if (qs.get('q')) { inp.value = qs.get('q'); }
+  load();
+  if (!qs.get('q')) inp.focus();
+})();
