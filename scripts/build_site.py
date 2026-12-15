@@ -110,6 +110,8 @@ def page(title, body, depth, extra_head="", hero=False):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <link rel="icon" href="{pre}favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho&text=%E6%9B%B0&display=swap">
 <link rel="stylesheet" href="{pre}style.css">
 {ga()}
 {extra_head}
