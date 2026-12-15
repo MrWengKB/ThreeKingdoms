@@ -227,7 +227,7 @@ def year_code(r):
 
 def build_search(vols, raw_vols, meta, pei_all):
     """預先建好檢索索引：js/idx/<卷>.json（逐卷）、js/idx/manifest.json、js/fold.js（簡繁異體摺疊表）。
-    索引存原文，不做摺疊；摺疊（簡繁、異體）由瀏覽器對索引與查詢用同一張表即時做，位置一一對應。"""
+    索引存原文；簡繁、異體由瀏覽器把查詢字擴展成字集（window.EXP）再比對，不改動索引。"""
     out = ROOT / "js" / "idx"
     out.mkdir(parents=True, exist_ok=True)
     for f in out.glob("*.json"):
@@ -249,9 +249,9 @@ def build_search(vols, raw_vols, meta, pei_all):
     (out / "manifest.json").write_text(json.dumps(manifest))
     fold_path = ROOT / "data" / "fold_map.json"
     fold = json.loads(fold_path.read_text()) if fold_path.exists() else {}
-    (ROOT / "js" / "fold.js").write_text("window.FOLD=" + json.dumps(fold, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + ";\n")
+    (ROOT / "js" / "fold.js").write_text("window.EXP=" + json.dumps(fold, ensure_ascii=False, sort_keys=True, separators=(",", ":")) + ";\n")
 
-    mode_tip = "輸入簡體或繁體皆可（亦略去常見異體字之別，如「劍／劒」「嘗／甞」）；多個詞以空格分隔，須同時出現於同一條。"
+    mode_tip = "輸入繁體字只找該字（及其異體，如「劍／劒」「嘗／甞」）；輸入簡體字則連對應的各繁體字一併找，如「后」可找到「后」「後」，「後」只找「後」；多個詞以空格分隔，須同時出現於同一條。"
     body = f"""<nav class="yearnav"><a href="index.html">年份索引</a><a href="fanli.html">凡例</a><span></span></nav>
 <h1>檢索</h1>
 <form id="sform" class="sform" role="search" onsubmit="return false">

@@ -99,7 +99,7 @@
 | `scripts/extract_hhs_jin.py` | 抽出《後漢書》《晉書》正文，輸出 `sources/hhs_jin/` |
 | `scripts/fulu.py` | 切出附錄人物本傳，輸出 `data/fulu.json` |
 | `scripts/build_site.py` | 生成 `index.html`、`years/`、`juan/`、`fulu/`、`fanli.html`、`fulu.html`、`search.html`，以及檢索索引 `js/idx/`、`js/fold.js` |
-| `scripts/make_fold_map.py` | 生成簡繁異體摺疊表 `data/fold_map.json`（需 `pip install opencc`；字表不變就不必重跑，build_site 只讀該 json） |
+| `scripts/make_fold_map.py` | 生成簡繁異體擴展表 `data/fold_map.json`（需 `pip install opencc`；字表不變就不必重跑，build_site 只讀該 json 並輸出 js/fold.js） |
 
 **單卷斷年流程**（日後重做某卷時照此）：`parse_sgz.py`，然後 `zhuan.py`（檢查附傳切分，必要時改 zhuan_overrides 後重跑），寫規格檔並跑 `mkov.py`，然後 `date_auto.py`。檢查：除前史、評之外不得有空年份。最後 `build_site.py`，推送。
 
@@ -119,7 +119,7 @@
 
 - **入口**：首頁卷目旁的「檢索」鏈接；每頁頂部（首頁除外）右側的「檢索」按鈕；每頁頁尾的「檢索」。頁面為 `search.html`（由 build_site.py 生成），邏輯在 `js/search.js`。
 - **兩種範圍**：「原文」搜三國志正文與裴注（結果連到原傳頁 `juan/<卷>.html#<條目id>`，注文命中者標「注」）；「年表」搜年份頁的條目（正文、傳主、斷年依據；結果按年排序，連到 `years/<年>.html#<條目id>`，前史、後記連到各自頁面）。輸入時即時顯示命中處前後約 28 字的上下文並高亮，每次先顯示 100 條，可「顯示更多」。多個詞以空格分隔，須同時出現在同一條。網址帶 `?q=…&m=text|year`，從結果頁返回時保留搜尋。
-- **簡繁、異體通檢**：索引存的是原文，不改動顯示。瀏覽器載入時與輸入時，對索引和查詢用同一張「一字對一字」摺疊表（`js/fold.js`，源自 `data/fold_map.json`，1830 字）轉成簡體再比對，所以位置與原文一一對應，可直接截取上下文。表由 OpenCC t2s（含日式異體 jp2t）逐字轉換加手工異體組成（劍／劒、嘗／甞、於／于、裏／裡、羣／群、爲／為 等）。副作用：後／后、發／髮、乾／幹 等因簡化合併的字，會互相搜到。要補異體字，編輯 `scripts/make_fold_map.py` 的 `MANUAL`，重跑後再 `build_site.py`。
+- **簡繁、異體（單向）**：索引存原文，不改動；查詢字在瀏覽器擴展成字集（`js/fold.js` 的 `window.EXP`，源自 `data/fold_map.json`）再比對原文。規則：輸入正體字只找該字及其純異體（後 只找 後；發、髮 各只找自身）；輸入簡體字則連同化為它的各正體一併找（后 找 后、後；发 找 发、發、髮；干 找 干、乾、幹；于 找 于、於；里 找 里、裏）。純異體雙向互通（劍／劒、嘗／甞、爲／為、羣／群 等）。字表由 OpenCC t2s（含 jp2t）加手工表生成：`scripts/make_fold_map.py` 的 `VARIANT` 為純異體，`MERGE` 為簡化合併（補 OpenCC 沒有的，如 於→于、裏→里），改後重跑並 `build_site.py`。
 - **索引**：`js/idx/<卷>.json`（65 個，另有 `manifest.json`），每條 `[id, 年, 正文, 裴注, 傳主, 篇序, 依據]`；年為整數、`"q"`（前史）、`"h"`（後記）或 0（評，不入年表）。合計約 3.8 MB，經 GitHub Pages 壓縮傳輸約 1.5 MB。進入檢索頁時一次載入，之後在本機搜尋。**索引由 build_site.py 每次重建時自動生成，不要手改。**
 
 ## 九、各卷統計（2026-12-15，含第二步升級後）

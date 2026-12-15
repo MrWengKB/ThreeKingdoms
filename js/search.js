@@ -1,19 +1,22 @@
 // 檢索：原文（三國志正文與裴注）／年表（各年頁條目）。
-// 索引存原文；簡繁與異體摺疊（window.FOLD，一字對一字）對索引與查詢用同一張表，位置不變，故可用原文位置截取上下文與高亮。
+// 索引存原文；簡繁與異體由查詢字擴展成字集（window.EXP）比對：輸入繁體只找該字及異體，輸入簡體連對應各繁體一併找。
 (function () {
-  var FOLD = window.FOLD || {};
+  var EXP = window.EXP || {};
   var PAGE = 100, CTX = 28;
   var $ = function (id) { return document.getElementById(id); };
   var inp = $('sq'), stat = $('sstat'), list = $('sres'), more = $('smore'), form = $('sform');
-  var vols = [], loaded = false, loading = false, shown = 0, hits = [], terms = [], scope = 'text', timer = 0, composing = false;
+  var vols = [], loaded = false, loading = false, shown = 0, hits = [], terms = [], rx = null, scope = 'text', timer = 0, composing = false;
 
-  function fold(s) {
-    var o = '';
-    for (var ch of s) { o += FOLD[ch] || ch.toLowerCase(); }   // for-of 逐碼點；摺疊後仍一字對一字
-    return o;
+  // 查詢字 → 字集：繁體字只配自身與異體；簡體字另配各對應繁體（EXP 由 make_fold_map.py 生成）。索引不動，直接比對原文。
+  function toRx(term) {
+    var src = '';
+    for (var ch of term) {
+      var alts = EXP[ch];
+      src += alts ? '[' + alts.replace(/[\\\]^-]/g, '\\$&') + ']' : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    return new RegExp(src, 'giu');
   }
-  // 摺疊前後長度一致的前提：非 BMP 字在 JS 字串中佔 2 個單位，FOLD 值皆 BMP 單字，故僅在源字為 BMP 時成立；
-  // 非 BMP 罕用字不在表中，原樣保留，亦不改變長度。
+  function has(re, s) { re.lastIndex = 0; return re.test(s); }
   function esc(s) { return s.replace(/[&<>]/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;'}[c]; }); }
 
   function load() {
@@ -24,7 +27,7 @@
       var done = 0;
       return Promise.all(m.map(function (v, i) {
         return fetch('js/idx/' + v + '.json').then(function (r) { return r.json(); }).then(function (d) {
-          d.e.forEach(function (e) { e.f0 = fold(e[2]); e.f1 = fold(e[3]); e.f2 = fold(e[4] + '\n' + e[6]); });
+          d.e.forEach(function (e) { e.f2 = e[4] + '\n' + e[6]; });
           vols[i] = d; done++; stat.textContent = '載入索引中… ' + done + '/' + m.length;
         });
       }));
@@ -41,8 +44,8 @@
     vols.forEach(function (v, vi) {
       v.e.forEach(function (e, ei) {
         if (byYear && !e[1]) return;
-        var hay = byYear ? [e.f0, e.f2] : [e.f0, e.f1];
-        var ok = terms.every(function (t) { return hay[0].indexOf(t) >= 0 || hay[1].indexOf(t) >= 0; });
+        var hay = byYear ? [e[2], e.f2] : [e[2], e[3]];
+        var ok = rx.every(function (t) { return has(t, hay[0]) || has(t, hay[1]); });
         if (ok) out.push([vi, ei]);
       });
     });
@@ -55,17 +58,17 @@
     return out;
   }
 
-  // 在 raw（原文）中以 folded 位置找首個命中，截取上下文並高亮所有詞
-  function snippet(raw, f) {
+  // 在 raw 中找首個命中，截取上下文並高亮所有詞
+  function snippet(raw) {
     var pos = -1;
-    terms.forEach(function (t) { var i = f.indexOf(t); if (i >= 0 && (pos < 0 || i < pos)) pos = i; });
+    rx.forEach(function (t) { t.lastIndex = 0; var m = t.exec(raw); if (m && (pos < 0 || m.index < pos)) pos = m.index; });
     if (pos < 0) return null;
     var a = Math.max(0, pos - CTX), b = Math.min(raw.length, pos + 80);
     if (a > 0 && /[\uDC00-\uDFFF]/.test(raw.charAt(a))) a--;
     var marks = [];
-    terms.forEach(function (t) {
-      var i = f.indexOf(t, a);
-      while (i >= 0 && i < b) { marks.push([i, i + t.length]); i = f.indexOf(t, i + t.length); }
+    rx.forEach(function (t) {
+      t.lastIndex = a; var m;
+      while ((m = t.exec(raw)) && m.index < b) { marks.push([m.index, m.index + m[0].length]); if (!m[0].length) t.lastIndex++; }
     });
     marks.sort(function (x, y) { return x[0] - y[0]; });
     var html = '', cur = a;
@@ -82,14 +85,14 @@
     var end = Math.min(hits.length, from + PAGE);
     for (var k = from; k < end; k++) {
       var vi = hits[k][0], v = vols[vi], e = v.e[hits[k][1]], li = document.createElement('li');
-      var inText = terms.some(function (t) { return e.f0.indexOf(t) >= 0; });
+      var inText = rx.some(function (t) { return has(t, e[2]); });
       var s, zhu = '';
       if (scope === 'year') {
-        s = (inText ? snippet(e[2], e.f0) : null);
-        if (!s) { var inWho = terms.some(function (t) { return fold(e[4]).indexOf(t) >= 0; }); s = esc(e[2].slice(0, 70)) + (e[2].length > 70 ? '…' : '') + '<br><small>依據：' + (snippet(e[6], fold(e[6])) || esc(e[6])) + '</small>'; }
+        s = (inText ? snippet(e[2]) : null);
+        if (!s) { s = esc(e[2].slice(0, 70)) + (e[2].length > 70 ? '…' : '') + '<br><small>依據：' + (snippet(e[6]) || esc(e[6])) + '</small>'; }
       } else {
-        s = inText ? snippet(e[2], e.f0) : null;
-        if (!s) { s = snippet(e[3], e.f1); zhu = '<span class="zhu">注</span>'; }
+        s = inText ? snippet(e[2]) : null;
+        if (!s) { s = snippet(e[3]); zhu = '<span class="zhu">注</span>'; }
       }
       var href, meta;
       if (scope === 'year') {
@@ -113,7 +116,7 @@
     scope = form.elements.scope.value;
     try { history.replaceState(null, '', q ? '?q=' + encodeURIComponent(q) + '&m=' + scope : location.pathname); } catch (e) {}
     list.innerHTML = ''; more.hidden = true; shown = 0; hits = [];
-    terms = fold(q).split(/\s+/).filter(Boolean);
+    terms = q.split(/\s+/).filter(Boolean); rx = terms.map(toRx);
     if (!terms.length) { stat.textContent = loaded ? '' : ''; return; }
     if (!loaded) { load(); return; }
     var t0 = performance.now();
